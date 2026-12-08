@@ -61,7 +61,7 @@ project:
         - file: "notebooks/PCA-Part2.ipynb"
           title: "Principal Component Analysis, Part 2"
           level: 1
-        - file: "notebooks/PCA-and-LDA.ipynb"
+        - file: "notebooks/LDA.ipynb"
           title: "PCA and LDA"
           level: 1
         - file: "notebooks/Feature-Map.ipynb"
@@ -149,7 +149,7 @@ project:
         - file: "notebooks/High-Dimensional-Data.ipynb"
         - file: "notebooks/PCA-Part1.ipynb"
         - file: "notebooks/PCA-Part2.ipynb"
-        - file: "notebooks/PCA-and-LDA.ipynb"
+        - file: "notebooks/LDA.ipynb"
     - title: Kernel Methods
       children:
         - file: "notebooks/Feature-Map.ipynb"
@@ -186,6 +186,8 @@ project:
 
     - title: Appendix
       children:
+        - file: "notebooks/Appendix-PCA-and-LDA.ipynb"
+          title: "Appendix: PCA and LDA Comparison (Original Notebook)"
         - file: notebooks/Appendix-k-Means-Differentiation.md
         - file: "notebooks/Appendix-Clustering-Measures-and-Variants.ipynb"
           title: "Appendix: Further Clustering Measures and k-Means Variants"
