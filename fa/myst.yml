@@ -49,6 +49,7 @@ project:
       children:
         - file: PCA-Part1.ipynb
         - file: PCA-Part2.ipynb
+        - file: Mahalanobis-Distance.ipynb
         - file: LDA.ipynb
     - title: روش‌های هسته
       children:
@@ -59,7 +60,6 @@ project:
       children:
         - file: MLE-Introduction.md
         - file: Naive-Bayes.ipynb
-        - file: Mahalanobis-Distance.ipynb
         - file: Bayesian-Decision-Theory.ipynb
     - title: مدل‌های متغیر پنهان
       children:
