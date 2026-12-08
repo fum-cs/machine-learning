@@ -61,8 +61,11 @@ project:
         - file: "notebooks/PCA-Part2.ipynb"
           title: "Principal Component Analysis, Part 2"
           level: 1
+        - file: "notebooks/Mahalanobis-Distance.ipynb"
+          title: "Mahalanobis Distance"
+          level: 1
         - file: "notebooks/LDA.ipynb"
-          title: "PCA and LDA"
+          title: "Linear Discriminant Analysis (Two Classes)"
           level: 1
         - file: "notebooks/Feature-Map.ipynb"
           title: "Feature Maps: Bridging to Kernel Methods"
@@ -78,9 +81,6 @@ project:
           level: 0
         - file: "notebooks/Naive-Bayes.ipynb"
           title: "Naive Bayes Classification"
-          level: 1
-        - file: "notebooks/Mahalanobis-Distance.ipynb"
-          title: "Mahalanobis Distance"
           level: 1
         - file: "notebooks/Bayesian-Decision-Theory.ipynb"
           title: "Bayesian Decision Theory"
@@ -149,6 +149,7 @@ project:
         - file: "notebooks/High-Dimensional-Data.ipynb"
         - file: "notebooks/PCA-Part1.ipynb"
         - file: "notebooks/PCA-Part2.ipynb"
+        - file: "notebooks/Mahalanobis-Distance.ipynb"
         - file: "notebooks/LDA.ipynb"
     - title: Kernel Methods
       children:
@@ -159,7 +160,6 @@ project:
       children:
         - file: "notebooks/MLE-Introduction.md"
         - file: "notebooks/Naive-Bayes.ipynb"
-        - file: "notebooks/Mahalanobis-Distance.ipynb"
         - file: "notebooks/Bayesian-Decision-Theory.ipynb"
     - title: Latent Variable Models
       children:
