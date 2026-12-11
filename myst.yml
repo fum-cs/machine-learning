@@ -172,6 +172,7 @@ project:
         - file: "notebooks/Model-Evaluation.ipynb"
         - file: "notebooks/Decision-Trees-And-Pruning.ipynb"
         - file: "notebooks/Ensemble-Learning.ipynb"
+        - file: "notebooks/VC-Dimension.ipynb"
         - file: "notebooks/Hidden-Markov-Models.ipynb"
         - file: "notebooks/Learning-to-Rank.md"
         - file: "notebooks/Learning-Theory-and-VC.md"
