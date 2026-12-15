@@ -325,6 +325,7 @@ characteristics of these estimates, particularly in the context of classificatio
 1.  **Bias:**
     *   The estimate for the mean $\hat{\mu}$ is **unbiased**.
     *   The estimate for the variance $\hat{\sigma}^2$ (and $\hat{\boldsymbol{\Sigma}}$) is **biased**. It systematically underestimates the true variance because it uses $n$ instead of $n-1$ in the denominator.
+    *   In the multivariate case, $\mathbb E[\hat{\boldsymbol\Sigma}_{\mathrm{MLE}}]=\frac{n-1}{n}\boldsymbol\Sigma$ under i.i.d. sampling.
     *   *Unbiased estimator:* $s^2 = \frac{1}{n-1} \sum (x_k - \hat{\mu})^2$. However, for large $n$, the difference is negligible.
 
 2.  **Consistency:**
