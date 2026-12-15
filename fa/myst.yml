@@ -58,8 +58,8 @@ project:
         - file: Kernel-Regression.ipynb
     - title: یادگیری بیزی و آماری
       children:
-        - file: MLE-Introduction.md
         - file: Naive-Bayes.ipynb
+        - file: MLE-Introduction.md
         - file: Bayesian-Decision-Theory.ipynb
     - title: مدل‌های متغیر پنهان
       children:
