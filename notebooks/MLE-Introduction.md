@@ -159,11 +159,11 @@ the formal boundary value is zero.
 
 In Pattern Classification, features are typically vectors $\mathbf{x} \in \mathbb{R}^d$. The univariate derivation extends naturally to the **Multivariate Gaussian Distribution**.
 
-### 4.1 Density Function
+### 5.1 Density Function
 
 $$p(\mathbf{x} | \boldsymbol{\mu}, \boldsymbol{\Sigma}) = \frac{1}{(2\pi)^{d/2} |\boldsymbol{\Sigma}|^{1/2}} \exp\left( -\frac{1}{2} (\mathbf{x} - \boldsymbol{\mu})^T \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu}) \right)$$
 
-### 4.2 MLE Estimates
+### 5.2 MLE Estimates
 
 The log-likelihood is the vector version of the expression in Section 3.3:
 
@@ -205,7 +205,7 @@ covariance matrix:
 
     The MLE is the sample covariance matrix, again with denominator $n$.
 
-### 4.3 When the Estimate Does Not Exist
+### 5.3 When the Estimate Does Not Exist
 
 The centred observations satisfy $\sum_{k=1}^n(\mathbf{x}_k-\hat{\boldsymbol\mu})=\mathbf0$,
 so they span a space of dimension at most $n-1$. Consequently,
@@ -227,26 +227,71 @@ Scikit-Learn's `LinearDiscriminantAnalysis` supports covariance shrinkage with t
 $\lambda I$ is a simple ridge-style regularisation, but is not identical to every shrinkage
 estimator.
 
----
+
+## 6. A worked example and the route to classification
+
+Consider three two-dimensional observations
+
+$$
+\mathbf{x}_1=\begin{bmatrix}1\\2\end{bmatrix},\quad
+\mathbf{x}_2=\begin{bmatrix}2\\3\end{bmatrix},\quad
+\mathbf{x}_3=\begin{bmatrix}3\\4\end{bmatrix}.
+$$
+
+Their mean is $\bar{\mathbf{x}}=(2,3)^\top$. The centred observations are
+$(-1,-1)^\top$, $(0,0)^\top$ and $(1,1)^\top$. Their outer products sum to
+
+$$
+\sum_{k=1}^{3}(\mathbf{x}_k-\bar{\mathbf{x}})
+(\mathbf{x}_k-\bar{\mathbf{x}})^\top
+=\begin{bmatrix}2&2\\2&2\end{bmatrix}.
+$$
+
+Therefore,
+
+$$
+\hat{\boldsymbol\Sigma}_{\mathrm{MLE}}
+=\begin{bmatrix}2/3&2/3\\2/3&2/3\end{bmatrix}.
+$$
+
+Its determinant is zero: the two features move together perfectly and the observations lie
+on a line. This small example anticipates the rank problem in the next section. It also
+illustrates why the outer product is the natural multivariate analogue of a squared deviation.
+
+### Returning to the classification problem
+
+For each class $\omega_j$, estimate its parameters using only the training observations
+belonging to that class:
+
+$$
+\hat{\boldsymbol\mu}_j
+=\frac1{n_j}\sum_{k:y_k=j}\mathbf{x}_k,\qquad
+\hat{\boldsymbol\Sigma}_j
+=\frac1{n_j}\sum_{k:y_k=j}
+(\mathbf{x}_k-\hat{\boldsymbol\mu}_j)
+(\mathbf{x}_k-\hat{\boldsymbol\mu}_j)^\top.
+$$
+
+Substitute these estimates into the Gaussian class-conditional density and then into Bayes'
+rule. This is a **plug-in classifier**: it treats estimated parameters as if they were the
+true parameters, rather than fully propagating uncertainty about them.
+
+The covariance assumptions distinguish three models:
+
+* **Gaussian naive Bayes:** each class has a diagonal covariance matrix. It estimates
+  feature-wise variances but ignores within-class correlations.
+* **LDA:** all classes share one covariance matrix, which may be non-diagonal. The common
+  quadratic terms cancel, giving linear decision boundaries.
+* **QDA:** each class has its own covariance matrix. The quadratic terms generally remain,
+  giving quadratic decision boundaries.
+
+The next notebook, [Bayesian Decision Theory](Bayesian-Decision-Theory.ipynb), derives these
+decision rules and explains their geometry.
 
 
 ---
 
-## 10. Connections to Later Models
-
-MLE is not limited to simple Gaussian classification. It is the foundational engine for many advanced models we will cover later:
-
-*   **Principal Component Analysis (PCA):** The precise likelihood connection is through
-    **Probabilistic PCA (PPCA)**. PPCA assumes a latent-variable Gaussian model with isotropic
-    noise covariance; its maximum-likelihood solution spans the principal subspace of the
-    sample covariance. This is a particular probabilistic model, not a claim that every
-    formulation of ordinary PCA is simply an unconstrained Gaussian MLE.
-*   **Gaussian Mixture Models (GMM):** Extends single Gaussians to mixtures. MLE is used, but requires the **EM Algorithm** (Expectation-Maximization) for iterative solution.
-*   **Hidden Markov Models (HMM):** Parameters (transition and emission probabilities) are estimated by MLE with the **Baum–Welch algorithm**, an EM variant that uses the forward–backward recursions to compute the expected counts.
-
----
-
-## 8. Summary
+## 7. Summary
 
 The Maximum Likelihood Estimation method provides a principled approach to learning parameters for probabilistic models in machine learning.
 
@@ -263,7 +308,7 @@ The Maximum Likelihood Estimation method provides a principled approach to learn
 
 ---
 
-## 9. Further Study: Properties and Extensions
+## 8. Further study: statistical properties
 
 While MLE is a powerful tool, Duda, Hart, and Stork highlight several important
 characteristics of these estimates, particularly in the context of classification:
@@ -282,39 +327,25 @@ characteristics of these estimates, particularly in the context of classificatio
 4.  **Sensitivity to Outliers:**
     *   Because MLE assumes the data follows a specific distribution (e.g., Gaussian), outliers can significantly skew the estimates of the mean and covariance, potentially degrading classification performance.
 
-## 6. A Numerical Multivariate Example 
 
-The primary role of MLE in this course is to enable Bayesian Classification when parameters are unknown.
-
-### 6.1 The "Plug-In" Approach
-1.  **Train:** For each class $\omega_i$, use the training data $\mathcal{D}_i$ to compute MLE estimates $\hat{\boldsymbol{\mu}}_i$ and $\hat{\boldsymbol{\Sigma}}_i$.
-2.  **Construct:** Form the estimated class-conditional density: $\hat{p}(\mathbf{x} | \omega_i) = \mathcal{N}(\mathbf{x} | \hat{\boldsymbol{\mu}}_i, \hat{\boldsymbol{\Sigma}}_i)$.
-3.  **Decide:** Apply the Bayes Decision Rule using these estimated densities.
-
-This is known as a **plug-in classifier**: it treats estimated parameters as if they were true
-and substitutes them into the Bayes decision rule. This is a frequentist estimation step
-followed by a Bayesian decision rule; it is not the same as Bayesian parameter estimation,
-which accounts for parameter uncertainty.
-
-For comparison, **maximum a posteriori (MAP)** estimation includes a prior over the unknown
-parameter:
-
-$
-\hat\theta_{MLE}=\arg\max_\theta p(\mathcal D\mid\theta),\qquad
-\hat\theta_{MAP}=\arg\max_\theta p(\theta\mid\mathcal D)
-=\arg\max_\theta p(\mathcal D\mid\theta)p(\theta).
-$
-
-The evidence $p(\mathcal D)$ is omitted because it does not depend on $\theta$. A MAP estimate
-can be viewed as likelihood estimation regularised by a parameter prior; it reduces to MLE
-when the prior is uniform over the relevant parameter space (when such a prior is well-defined).
-
-### 6.2 Impact on Decision Boundaries
-The MLE estimates dictate the geometry of the classifier:
-*   **Linear Discriminant Analysis (LDA):** Assumes all classes share a **common covariance** $\boldsymbol{\Sigma}$. The decision boundary becomes linear (hyperplane).
-*   **Quadratic Discriminant Analysis (QDA):** Assumes classes have **unique covariances** $\boldsymbol{\Sigma}_i$. The decision boundary becomes a quadric surface (an ellipse, hyperbola or parabola in two dimensions, a hyperquadric in general).
 
 ---
+
+## 9. Further connections: models studied later
+
+MLE is not limited to simple Gaussian classification. It is the foundational engine for many advanced models we will cover later:
+
+*   **Principal Component Analysis (PCA):** The precise likelihood connection is through
+    **Probabilistic PCA (PPCA)**. PPCA assumes a latent-variable Gaussian model with isotropic
+    noise covariance; its maximum-likelihood solution spans the principal subspace of the
+    sample covariance. This is a particular probabilistic model, not a claim that every
+    formulation of ordinary PCA is simply an unconstrained Gaussian MLE.
+*   **Gaussian Mixture Models (GMM):** Extends single Gaussians to mixtures. MLE is used, but requires the **EM Algorithm** (Expectation-Maximization) for iterative solution.
+*   **Hidden Markov Models (HMM):** Parameters (transition and emission probabilities) are estimated by MLE with the **Baum–Welch algorithm**, an EM variant that uses the forward–backward recursions to compute the expected counts.
+
+---
+
+
 
 ## References
 
