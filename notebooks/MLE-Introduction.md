@@ -166,13 +166,13 @@ The log-likelihood is the vector version of the expression in Section 3.3:
 
 $$
 \ell(\boldsymbol{\mu}, \boldsymbol{\Sigma})
-= -\frac{n}{2} \log(2\pi) - \frac{n}{2} \log |\boldsymbol{\Sigma}|
+= -\frac{nd}{2} \log(2\pi) - \frac{n}{2} \log |\boldsymbol{\Sigma}|
   - \frac{1}{2} \sum_{k=1}^n (\mathbf{x}_k - \boldsymbol{\mu})^T \boldsymbol{\Sigma}^{-1} (\mathbf{x}_k - \boldsymbol{\mu}).
 $$
 
-Because $\boldsymbol{\Sigma}$ is symmetric, and because
-$\frac{\partial}{\partial \boldsymbol{\mu}} \mathbf{a}^T \mathbf{b} = \mathbf{a}$, the
-two derivatives are
+Because $\boldsymbol{\Sigma}^{-1}$ is symmetric, the gradient of the quadratic form with
+respect to $\boldsymbol{\mu}$ is
+$-2\boldsymbol{\Sigma}^{-1}(\mathbf{x}_k-\boldsymbol{\mu})$. The two score equations are
 
 $$
 \frac{\partial \ell}{\partial \boldsymbol{\mu}}
