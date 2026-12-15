@@ -76,11 +76,11 @@ project:
         - file: "notebooks/Kernel-Regression.ipynb"
           title: "Kernel Regression: From Linear to Nonlinear Modeling"
           level: 1
-        - file: "notebooks/MLE-Introduction.md"
-          title: "Maximum Likelihood Estimation (MLE)"
-          level: 0
         - file: "notebooks/Naive-Bayes.ipynb"
           title: "Naive Bayes Classification"
+          level: 0
+        - file: "notebooks/MLE-Introduction.md"
+          title: "Maximum Likelihood Estimation (MLE)"
           level: 1
         - file: "notebooks/Bayesian-Decision-Theory.ipynb"
           title: "Bayesian Decision Theory"
@@ -158,8 +158,8 @@ project:
         - file: "notebooks/Kernel-Regression.ipynb"
     - title: Bayesian and Statistical Learning
       children:
-        - file: "notebooks/MLE-Introduction.md"
         - file: "notebooks/Naive-Bayes.ipynb"
+        - file: "notebooks/MLE-Introduction.md"
         - file: "notebooks/Bayesian-Decision-Theory.ipynb"
     - title: Latent Variable Models
       children:
