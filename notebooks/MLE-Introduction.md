@@ -1,4 +1,4 @@
-# Maximum Likelihood Estimation (MLE)
+# Appendix: Maximum Likelihood Estimation (MLE)
 
 **Mahmood Amintoosi, Fall 2026**
 
@@ -38,7 +38,18 @@ parameter values that make the observed data most compatible with the assumed mo
 
 ## 2. Probability density and likelihood
 
-The likelihood function, denoted as $L(\theta|\mathcal{D})$, is the joint probability (or joint density for continuous observations) of the observed dataset, viewed as a function of the unknown parameters $\theta$. The data are fixed; the parameter varies.
+For observed data $\mathcal D$, the likelihood is defined by
+
+$
+L(\theta\mid\mathcal D)\;:=\;p(\mathcal D\mid\theta).
+$
+
+These are **not two different quantities**. They are the same mathematical expression, written
+with two notations to emphasise two viewpoints: $p(\mathcal D\mid\theta)$ is the joint
+probability (or joint density for continuous data) of the observations under a fixed parameter
+$\theta$; $L(\theta\mid\mathcal D)$ views that same expression as a function of $\theta$, with
+the observed dataset held fixed. A likelihood is not generally a probability distribution over
+parameters and need not integrate to one.
 
 **Key Distinction:**  
 It is crucial to distinguish between the **probability density function** $p(x|\theta)$ and the **likelihood function** $L(\theta|\mathcal{D})$:
@@ -202,6 +213,27 @@ covariance matrix:
 
     The MLE is the sample covariance matrix, again with denominator $n$.
 
+### Why is each outer product rank one?
+
+A key matrix in the covariance estimate is the **outer product**
+$\mathbf{z}\mathbf{z}^{T}$, where $\mathbf{z}=\mathbf{x}_k-\hat{\boldsymbol\mu}$ is a
+$d$-dimensional centred observation. This matrix has rank at most one because every column
+is a scalar multiple of the same vector $\mathbf{z}$.
+
+For example, if $\mathbf{z}=(2,3)^T$, then
+
+$$
+\mathbf{z}\mathbf{z}^{T}
+=\begin{bmatrix}4&6\\6&9\end{bmatrix},
+$$
+
+whose second column is $3/2$ times the first; its determinant is $36-36=0$, so its rank is
+one (unless $\mathbf z=\mathbf0$, when the rank is zero). The covariance estimate is a sum of
+these rank-one matrices. A sum of rank-one matrices can have higher rank, because the centred
+observations may point in different directions. However, the centred observations satisfy
+$\sum_k\mathbf z_k=\mathbf0$, so at most $n-1$ of them can be linearly independent. This gives
+$\operatorname{rank}(\hat{\boldsymbol\Sigma})\leq\min(n-1,d)$.
+
 ### 4.3 Singularity and non-existence of the full-covariance MLE
 
 The centred observations satisfy $\sum_{k=1}^n(\mathbf{x}_k-\hat{\boldsymbol\mu})=\mathbf0$,
@@ -209,7 +241,7 @@ so they span a space of dimension at most $n-1$. Consequently,
 
 $\operatorname{rank}(\hat{\boldsymbol\Sigma})\leq\min(n-1,d).$
 
-For example, with $n=3$ observations and $d=5$ features, the covariance is a $5\\times5$
+For example, with $n=3$ observations and $d=5$ features, the covariance is a $5\times5$
 matrix but its rank is at most $2$. At least three eigenvalues must therefore be zero. The
 observations occupy at most a two-dimensional subspace after centring, even though each
 observation has five coordinates. The condition $n>d$ only makes full rank possible; it does
@@ -264,8 +296,7 @@ $$
 $$
 
 Its determinant is zero: the two features move together perfectly and the observations lie
-on a line. This small example illustrates why the outer product is the natural multivariate analogue of a squared deviation. It also
-illustrates why the outer product is the natural multivariate analogue of a squared deviation.
+on a line. This small example illustrates why the outer product is the natural multivariate analogue of a squared deviation.
 
 ### Returning to the classification problem
 
