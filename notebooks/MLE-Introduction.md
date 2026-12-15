@@ -44,23 +44,20 @@ $
 L(\theta\mid\mathcal D)\;:=\;p(\mathcal D\mid\theta).
 $
 
-These are **not two different quantities**. They are the same mathematical expression, written
-with two notations to emphasise two viewpoints: $p(\mathcal D\mid\theta)$ is the joint
-probability (or joint density for continuous data) of the observations under a fixed parameter
-$\theta$; $L(\theta\mid\mathcal D)$ views that same expression as a function of $\theta$, with
-the observed dataset held fixed. A likelihood is not generally a probability distribution over
-parameters and need not integrate to one.
-
 **Key Distinction:**  
 It is crucial to distinguish between the **probability density function** $p(x|\theta)$ and the **likelihood function** $L(\theta|\mathcal{D})$:
 1.  **$p(x|\theta)$**: Describes the distribution of the data $x$ for fixed parameters $\theta$.
 2.  **$L(\theta|\mathcal{D})$**: Describes the probability of the dataset $\mathcal{D}$ for fixed observed data, viewed as a function of $\theta$.
 
-The likelihood is a function of $\theta$, defined on the **parameter space**; the density is a
-function of $x$, defined on the **feature space**. A likelihood is not generally a probability
-distribution over parameters and need not integrate to one. For continuous data, $P(X=5)=0$,
-even though the density at 5 may be positive. The functional form of the likelihood need not
-look like the density as a function of the observation.
+The density is a function of the observation $x$ on the **feature space**, whereas the
+likelihood is a function of the parameter $\theta$ on the **parameter space**. In particular,
+the likelihood is not generally a probability distribution over parameters and need not
+integrate to one. For continuous data, $P(X=5)=0$, even though the density at 5 may be positive.
+
+In the next figure, the vertical axis of the middle plot is labelled
+$p(\mathcal D\mid\theta)$. This is precisely the likelihood $L(\theta\mid\mathcal D)$
+defined above: the data are fixed, and the plotted curve shows how this quantity varies with
+the candidate parameter value $\theta$.
 
 ![](img/Duda-Figure-3.1.png)
 
