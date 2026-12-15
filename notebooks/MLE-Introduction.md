@@ -16,8 +16,8 @@ The estimates are then used in [Bayesian Decision Theory](Bayesian-Decision-Theo
    is taken;
 2. derive the MLE of the mean and of the variance of a univariate Gaussian;
 3. derive the MLE of the mean vector and of the covariance matrix of a multivariate Gaussian;
-4. say in what sense these estimates are biased, and when the covariance estimate is not even
-   defined;
+4. say in what sense these estimates are biased, and when a full-covariance Gaussian MLE may
+   fail to exist or yield a singular covariance estimate;
 5. explain how the estimates are plugged into the Bayes decision rule, and how that gives LDA
    and QDA.
 
@@ -202,7 +202,7 @@ covariance matrix:
 
     The MLE is the sample covariance matrix, again with denominator $n$.
 
-### 4.3 When the Estimate Does Not Exist
+### 4.3 Singularity and non-existence of the full-covariance MLE
 
 The centred observations satisfy $\sum_{k=1}^n(\mathbf{x}_k-\hat{\boldsymbol\mu})=\mathbf0$,
 so they span a space of dimension at most $n-1$. Consequently,
