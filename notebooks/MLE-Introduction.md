@@ -28,7 +28,7 @@ The estimates are then used in [Bayesian Decision Theory](Bayesian-Decision-Theo
 ## 1. Why do we need MLE?
 
 In the [Naive Bayes](Naive-Bayes.ipynb) notebook, we classified an object using
-$P(\\omega_j\\mid\\mathbf{x})\\propto p(\\mathbf{x}\\mid\\omega_j)P(\\omega_j)$. For discrete
+$P(\omega_j\mid\mathbf{x})\propto p(\mathbf{x}\mid\omega_j)P(\omega_j)$. For discrete
 features, conditional probabilities can be estimated by counting. For continuous features, a
 common model is Gaussian, but its mean and variance (or mean vector and covariance matrix) are
 unknown. We need a principled way to estimate them from the training observations. MLE chooses
