@@ -338,6 +338,35 @@ characteristics of these estimates, particularly in the context of classificatio
 
 
 
+
+### 7.5 MLE versus maximum a posteriori estimation
+
+MLE uses the likelihood alone:
+
+$
+\hat\theta_{\mathrm{MLE}}
+=\arg\max_\theta p(\mathcal D\mid\theta).
+$
+
+Maximum a posteriori (MAP) estimation also uses a prior distribution over the unknown
+parameter:
+
+$
+\hat\theta_{\mathrm{MAP}}
+=\arg\max_\theta p(\theta\mid\mathcal D)
+=\arg\max_\theta p(\mathcal D\mid\theta)p(\theta).
+$
+
+The evidence $p(\mathcal D)$ is constant with respect to $\theta$ and is omitted from the
+optimisation. A prior can regularise an estimate. MAP is not automatically identical to MLE:
+a uniform prior over an unbounded parameter space is generally not a proper probability
+distribution.
+
+Also distinguish parameter estimation from decision-making. A plug-in classifier first uses
+MLE or MAP to estimate model parameters and then applies a decision rule. A fully Bayesian
+predictive classifier instead averages predictions over parameter uncertainty.
+
+
 ---
 
 ## 8. Further connections: models studied later
