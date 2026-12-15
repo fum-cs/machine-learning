@@ -233,7 +233,7 @@ $\lambda I$ is a simple ridge-style regularisation, but is not identical to ever
 estimator.
 
 
-## 6. A worked example and the route to classification
+## 5. A worked example and the route to classification
 
 Consider three two-dimensional observations
 
@@ -296,7 +296,7 @@ decision rules and explains their geometry.
 
 ---
 
-## 7. Summary
+## 6. Summary
 
 The Maximum Likelihood Estimation method provides a principled approach to learning parameters for probabilistic models in machine learning.
 
@@ -313,7 +313,7 @@ The Maximum Likelihood Estimation method provides a principled approach to learn
 
 ---
 
-## 8. Further study: statistical properties
+## 7. Further study: statistical properties
 
 While MLE is a powerful tool, Duda, Hart, and Stork highlight several important
 characteristics of these estimates, particularly in the context of classification:
@@ -336,7 +336,7 @@ characteristics of these estimates, particularly in the context of classificatio
 
 ---
 
-## 9. Further connections: models studied later
+## 8. Further connections: models studied later
 
 MLE is not limited to simple Gaussian classification. It is the foundational engine for many advanced models we will cover later:
 
