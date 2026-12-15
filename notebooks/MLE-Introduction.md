@@ -132,6 +132,19 @@ $$
 the **biased** version of the sample variance; the unbiased estimator is
 $s^2 = \frac{1}{n-1}\sum_k (x_k - \hat{\mu})^2$ (Section 5).
 
+For $\mathcal D=\{2,3,3,4,8\}$, the sample mean is $\hat\mu=4$. Thus
+
+$
+\hat\sigma^2_{MLE}=\frac{4+1+1+0+16}{5}=4.4,
+\qquad s^2=\frac{22}{4}=5.5.
+$
+
+The estimators use the same squared deviations; only the denominator differs.
+
+**Existence caveat.** If all observations are identical, the likelihood increases without bound
+as $\sigma^2\downarrow0$. Hence no MLE exists in the interior parameter space $\sigma^2>0$;
+the formal boundary value is zero.
+
 ---
 
 ## 4. Extension to Multivariate Gaussian 
@@ -186,15 +199,25 @@ covariance matrix:
 
 ### 4.3 When the Estimate Does Not Exist
 
-The sum above is a $d \times d$ matrix built from $n$ outer products, so
-$\operatorname{rank}(\hat{\boldsymbol{\Sigma}}) \leq \min(n, d)$. If $n < d$, or if two
-features are exactly collinear, $\hat{\boldsymbol{\Sigma}}$ is singular and
-$\hat{\boldsymbol{\Sigma}}^{-1}$ does not exist: the Gaussian density, the Mahalanobis
-distance and QDA are all undefined. There are two standard remedies:
+The centred observations satisfy $\sum_{k=1}^n(\mathbf{x}_k-\hat{\boldsymbol\mu})=\mathbf0$,
+so they span a space of dimension at most $n-1$. Consequently,
 
-*  reduce the dimension first (PCA, feature selection);
-*  regularise the estimate, $\hat{\boldsymbol{\Sigma}} + \lambda \mathbf{I}$ with
-   $\lambda > 0$, which is what "shrinkage" and the LDA implementation of Scikit-Learn do.
+$\operatorname{rank}(\hat{\boldsymbol\Sigma})\leq\min(n-1,d).$
+
+In particular, when $n\leq d$, the sample covariance is necessarily singular. It is also
+singular when features are linearly dependent, even if $n>d$. In these cases its inverse does
+not exist, so the ordinary full-covariance Gaussian likelihood and Mahalanobis quadratic form
+cannot be evaluated using this estimate. Common remedies include:
+
+*  reduce the dimension first (for example, with PCA or feature selection);
+*  regularise the covariance estimate, for example with shrinkage
+   $\hat\Sigma_{shrink}=(1-\alpha)\hat\Sigma+\alpha T$, where $T$ is a well-conditioned
+target such as a scaled identity matrix.
+
+Scikit-Learn's `LinearDiscriminantAnalysis` supports covariance shrinkage with the `lsqr` or
+`eigen` solver when enabled; the default `svd` solver does not use this option. Adding
+$\lambda I$ is a simple ridge-style regularisation, but is not identical to every shrinkage
+estimator.
 
 ---
 
@@ -226,7 +249,23 @@ The primary role of MLE in this course is to enable Bayesian Classification when
 2.  **Construct:** Form the estimated class-conditional density: $\hat{p}(\mathbf{x} | \omega_i) = \mathcal{N}(\mathbf{x} | \hat{\boldsymbol{\mu}}_i, \hat{\boldsymbol{\Sigma}}_i)$.
 3.  **Decide:** Apply the Bayes Decision Rule using these estimated densities.
 
-This is known as a **Plug-In Classifier**. It approximates the optimal Bayes classifier by plugging in the best estimate of the parameters.
+This is known as a **plug-in classifier**: it treats estimated parameters as if they were true
+and substitutes them into the Bayes decision rule. This is a frequentist estimation step
+followed by a Bayesian decision rule; it is not the same as Bayesian parameter estimation,
+which accounts for parameter uncertainty.
+
+For comparison, **maximum a posteriori (MAP)** estimation includes a prior over the unknown
+parameter:
+
+$
+\hat\theta_{MLE}=\arg\max_\theta p(\mathcal D\mid\theta),\qquad
+\hat\theta_{MAP}=\arg\max_\theta p(\theta\mid\mathcal D)
+=\arg\max_\theta p(\mathcal D\mid\theta)p(\theta).
+$
+
+The evidence $p(\mathcal D)$ is omitted because it does not depend on $\theta$. A MAP estimate
+can be viewed as likelihood estimation regularised by a parameter prior; it reduces to MLE
+when the prior is uniform over the relevant parameter space (when such a prior is well-defined).
 
 ### 6.2 Impact on Decision Boundaries
 The MLE estimates dictate the geometry of the classifier:
@@ -239,7 +278,11 @@ The MLE estimates dictate the geometry of the classifier:
 
 MLE is not limited to simple Gaussian classification. It is the foundational engine for many advanced models we will cover later:
 
-*   **Principal Component Analysis (PCA):** Can be derived as a Maximum Likelihood problem for a Gaussian model with constraints (finding directions of maximum variance).
+*   **Principal Component Analysis (PCA):** The precise likelihood connection is through
+    **Probabilistic PCA (PPCA)**. PPCA assumes a latent-variable Gaussian model with isotropic
+    noise covariance; its maximum-likelihood solution spans the principal subspace of the
+    sample covariance. This is a particular probabilistic model, not a claim that every
+    formulation of ordinary PCA is simply an unconstrained Gaussian MLE.
 *   **Gaussian Mixture Models (GMM):** Extends single Gaussians to mixtures. MLE is used, but requires the **EM Algorithm** (Expectation-Maximization) for iterative solution.
 *   **Hidden Markov Models (HMM):** Parameters (transition and emission probabilities) are estimated by MLE with the **Baum–Welch algorithm**, an EM variant that uses the forward–backward recursions to compute the expected counts.
 
