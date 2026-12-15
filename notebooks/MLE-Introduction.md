@@ -22,7 +22,7 @@ The estimates are then used in [Bayesian Decision Theory](Bayesian-Decision-Theo
    and QDA.
 
 <div class="langswitch langswitch-ltr">
-  <strong>English</strong> · <a href="#lang-fa">فارسی</a>
+  <strong>English</strong> · <a href="../../fa/MLE-Introduction/">فارسی</a>
 </div>
 
 ## 1. Why do we need MLE?
