@@ -138,7 +138,7 @@ $$
 
 **Result:** The MLE divides by $n$, not by $n-1$. The quantity $\hat{\sigma}^2$ is therefore
 the **biased** version of the sample variance; the unbiased estimator is
-$s^2 = \frac{1}{n-1}\sum_k (x_k - \hat{\mu})^2$ (Section 5).
+$s^2 = \frac{1}{n-1}\sum_k (x_k - \hat{\mu})^2$ (see Further Study).
 
 For $\mathcal D=\{2,3,3,4,8\}$, the sample mean is $\hat\mu=4$. Thus
 
@@ -155,15 +155,15 @@ the formal boundary value is zero.
 
 ---
 
-## 5. Extension to the Multivariate Gaussian 
+## 4. Extension to the Multivariate Gaussian 
 
 In Pattern Classification, features are typically vectors $\mathbf{x} \in \mathbb{R}^d$. The univariate derivation extends naturally to the **Multivariate Gaussian Distribution**.
 
-### 5.1 Density Function
+### 4.1 Density Function
 
 $$p(\mathbf{x} | \boldsymbol{\mu}, \boldsymbol{\Sigma}) = \frac{1}{(2\pi)^{d/2} |\boldsymbol{\Sigma}|^{1/2}} \exp\left( -\frac{1}{2} (\mathbf{x} - \boldsymbol{\mu})^T \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu}) \right)$$
 
-### 5.2 MLE Estimates
+### 4.2 MLE Estimates
 
 The log-likelihood is the vector version of the expression in Section 3.3:
 
@@ -205,7 +205,7 @@ covariance matrix:
 
     The MLE is the sample covariance matrix, again with denominator $n$.
 
-### 5.3 When the Estimate Does Not Exist
+### 4.3 When the Estimate Does Not Exist
 
 The centred observations satisfy $\sum_{k=1}^n(\mathbf{x}_k-\hat{\boldsymbol\mu})=\mathbf0$,
 so they span a space of dimension at most $n-1$. Consequently,
@@ -215,7 +215,12 @@ $\operatorname{rank}(\hat{\boldsymbol\Sigma})\leq\min(n-1,d).$
 In particular, when $n\leq d$, the sample covariance is necessarily singular. It is also
 singular when features are linearly dependent, even if $n>d$. In these cases its inverse does
 not exist, so the ordinary full-covariance Gaussian likelihood and Mahalanobis quadratic form
-cannot be evaluated using this estimate. Common remedies include:
+cannot be evaluated using this estimate. More fundamentally, with an unrestricted covariance
+matrix and too few observations, a variance direction can be made arbitrarily small while
+remaining orthogonal to the centred observations. The Gaussian density then becomes
+arbitrarily concentrated around the observed data, and the likelihood can grow without bound.
+Thus this is not only a numerical inversion problem: a finite unconstrained full-covariance
+MLE may fail to exist. Common remedies include:
 
 *  reduce the dimension first (for example, with PCA or feature selection);
 *  regularise the covariance estimate, for example with shrinkage
