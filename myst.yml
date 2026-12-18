@@ -174,7 +174,7 @@ project:
         - file: "notebooks/VC-Dimension.ipynb"
         - file: "notebooks/Hidden-Markov-Models.ipynb"
         - file: "notebooks/Learning-to-Rank.md"
-        - file: "notebooks/Learning-Theory-and-VC.md"
+        - file: "notebooks/Learning-Theory-and-VC.ipynb"
         - file: "notebooks/Advanced-Topics.md"
     - title: Course Plan Fall 2026 & Project
       children:
