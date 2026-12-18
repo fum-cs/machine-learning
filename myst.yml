@@ -177,7 +177,7 @@ project:
         - file: "notebooks/Ensemble-Learning.ipynb"
         - file: "notebooks/VC-Dimension.ipynb"
         - file: "notebooks/Hidden-Markov-Models.ipynb"
-        - file: "notebooks/Learning-to-Rank.md"
+        - file: "notebooks/Learning-to-Rank.ipynb"
         - file: "notebooks/Learning-Theory-and-VC.ipynb"
         - file: "notebooks/Advanced-Topics.md"
     - title: Course Plan Fall 2026 & Project
