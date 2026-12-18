@@ -23,18 +23,18 @@ possible—for example, requesting an additional test or referring a case for hu
 The loss
 
 
-$
+$$
 
 \lambda(\alpha_i,\omega_j)=\lambda_{ij}
 
-$
+$$
 
 
 is the cost incurred when action $\alpha_i$ is taken and the true class is $\omega_j$.
 The loss matrix has actions in rows and true classes in columns:
 
 
-$
+$$
 
 \Lambda =
 \begin{bmatrix}
@@ -43,7 +43,7 @@ $
 \lambda_{a1} & \cdots & \lambda_{ac}
 \end{bmatrix}.
 
-$
+$$
 
 
 The entries need not be symmetric. For example, predicting that a patient is healthy when
@@ -57,11 +57,11 @@ is still unknown. Conditional on the observed $\mathbf{x}$, it is a discrete ran
 taking values in $\{\omega_1,\ldots,\omega_c\}$, with posterior probabilities
 
 
-$
+$$
 
 P(\omega=\omega_j\mid\mathbf{x})=P(\omega_j\mid\mathbf{x}).
 
-$
+$$
 
 
 Consequently, the loss $\lambda(\alpha_i,\omega)$ is also a random variable. For the
@@ -72,7 +72,7 @@ The **conditional risk** of action $\alpha_i$ is the conditional expectation of 
 random loss:
 
 
-$
+$$
 
 \boxed{
 R(\alpha_i\mid\mathbf{x})
@@ -82,13 +82,13 @@ R(\alpha_i\mid\mathbf{x})
 \right].
 }
 
-$
+$$
 
 
 Because the true class is discrete, expanding the conditional expectation gives
 
 
-$
+$$
 
 \boxed{
 R(\alpha_i\mid\mathbf{x})
@@ -96,7 +96,7 @@ R(\alpha_i\mid\mathbf{x})
 \sum_{j=1}^{c}\lambda_{ij}P(\omega_j\mid\mathbf{x}).
 }
 
-$
+$$
 
 
 The expectation is taken with respect to the **posterior distribution**, not the prior
@@ -113,7 +113,7 @@ therefore different conditional risks.
 The Bayes decision rule chooses an action with the smallest conditional risk:
 
 
-$
+$$
 
 \boxed{
 \alpha^*(\mathbf{x})
@@ -121,17 +121,17 @@ $
 \arg\min_{\alpha_i}R(\alpha_i\mid\mathbf{x}).
 }
 
-$
+$$
 
 
 Equivalently, it minimises
 
 
-$
+$$
 
 \sum_{j=1}^{c}\lambda_{ij}P(\omega_j\mid\mathbf{x})
 
-$
+$$
 
 
 over all available actions. This separates two tasks:
@@ -147,7 +147,7 @@ under a particular loss function, as shown next.
 The standard minimum-error-rate objective is represented by **zero-one loss**:
 
 
-$
+$$
 
 \lambda(\alpha_i,\omega_j)=
 \begin{cases}
@@ -155,14 +155,14 @@ $
 1, & i\ne j.
 \end{cases}
 
-$
+$$
 
 
 A correct classification has zero loss, and every incorrect classification has unit loss.
 If action $\alpha_i$ means predicting class $\omega_i$, its conditional risk is
 
 
-$
+$$
 
 \begin{aligned}
 R(\alpha_i\mid\mathbf{x})
@@ -171,25 +171,25 @@ R(\alpha_i\mid\mathbf{x})
 &=1-P(\omega_i\mid\mathbf{x}).
 \end{aligned}
 
-$
+$$
 
 
 Therefore,
 
 
-$
+$$
 
 \arg\min_i R(\alpha_i\mid\mathbf{x})
 =
 \arg\max_i P(\omega_i\mid\mathbf{x}).
 
-$
+$$
 
 
 The minimum-error-rate rule is consequently
 
 
-$
+$$
 
 \boxed{
 \text{Choose }\omega_i
@@ -198,7 +198,7 @@ P(\omega_i\mid\mathbf{x})\ge P(\omega_j\mid\mathbf{x})
 \quad\text{for all }j.
 }
 
-$
+$$
 
 
 If several classes tie for the largest posterior, their actions have equal minimum risk.
@@ -206,13 +206,13 @@ For two classes, equality defines the decision boundary. The conditional probabi
 error under this rule is
 
 
-$
+$$
 
 P(\text{error}\mid\mathbf{x})
 =
 1-\max_jP(\omega_j\mid\mathbf{x}).
 
-$
+$$
 
 
 Averaging this conditional error probability over the marginal distribution of
@@ -224,20 +224,20 @@ For two classes, posterior odds can be expressed as the product of a likelihood 
 prior odds:
 
 
-$
+$$
 
 \frac{P(\omega_1\mid\mathbf{x})}{P(\omega_2\mid\mathbf{x})}
 =
 \frac{p(\mathbf{x}\mid\omega_1)}{p(\mathbf{x}\mid\omega_2)}
 \frac{P(\omega_1)}{P(\omega_2)}.
 
-$
+$$
 
 
 Under zero-one loss, choose $\omega_1$ when the posterior odds exceed one. Equivalently,
 
 
-$
+$$
 
 \frac{p(\mathbf{x}\mid\omega_1)}{p(\mathbf{x}\mid\omega_2)}
 >
@@ -245,7 +245,7 @@ $
 \qquad
 \theta_a=\frac{P(\omega_2)}{P(\omega_1)}.
 
-$
+$$
 
 
 The threshold is not necessarily one; it equals one only when the class priors are equal.
@@ -256,7 +256,7 @@ Suppose $\alpha_1$ means predicting $\omega_1$ and $\alpha_2$ means predicting
 $\omega_2$. Choose $\alpha_1$ when
 
 
-$
+$$
 
 \lambda_{11}P(\omega_1\mid\mathbf{x})
 +\lambda_{12}P(\omega_2\mid\mathbf{x})
@@ -264,13 +264,13 @@ $
 \lambda_{21}P(\omega_1\mid\mathbf{x})
 +\lambda_{22}P(\omega_2\mid\mathbf{x}).
 
-$
+$$
 
 
 When correct decisions have zero loss and both error costs are positive, this becomes
 
 
-$
+$$
 
 \boxed{
 \frac{p(\mathbf{x}\mid\omega_1)}{p(\mathbf{x}\mid\omega_2)}
@@ -281,7 +281,7 @@ $
 \frac{P(\omega_2)}{P(\omega_1)}.
 }
 
-$
+$$
 
 
 Here $\lambda_{12}$ is the cost of predicting $\omega_1$ when the truth is
@@ -307,7 +307,7 @@ Suppose $\omega_1$ denotes disease and $\omega_2$ denotes no disease. A false po
 costs $1$, a false negative costs $10$, and correct decisions have zero loss:
 
 
-$
+$$
 
 \Lambda=
 \begin{array}{c|cc}
@@ -316,31 +316,31 @@ $
 \alpha_2\;(\text{predict negative}) & 10 & 0
 \end{array}.
 
-$
+$$
 
 
 Let $p=P(\omega_1\mid\mathbf{x})$. The conditional risks are
 
 
-$
+$$
 
 R(\alpha_1\mid\mathbf{x})=1-p,
 \qquad
 R(\alpha_2\mid\mathbf{x})=10p.
 
-$
+$$
 
 
 We predict positive when
 
 
-$
+$$
 
 1-p<10p
 \quad\Longleftrightarrow\quad
 \boxed{P(\omega_1\mid\mathbf{x})>\frac{1}{11}\approx0.091.}
 
-$
+$$
 
 
 Under zero-one loss, the threshold would be $0.5$. The lower threshold is reasonable:
@@ -359,7 +359,7 @@ $\alpha_1,\alpha_2,\alpha_3$, where action $\alpha_i$ means predicting class
 $\omega_i$. Let
 
 
-$
+$$
 
 \Lambda=
 \begin{array}{c|ccc}
@@ -369,19 +369,19 @@ $
 \alpha_3 & 10 & 8 & 0
 \end{array}.
 
-$
+$$
 
 
 Suppose the posterior probabilities after observing $\mathbf{x}$ are
 
 
-$
+$$
 
 P(\omega_1\mid\mathbf{x})=0.40,\qquad
 P(\omega_2\mid\mathbf{x})=0.35,\qquad
 P(\omega_3\mid\mathbf{x})=0.25.
 
-$
+$$
 
 
 The conditional risk of each action is the weighted sum of the corresponding row.
@@ -389,7 +389,7 @@ The conditional risk of each action is the weighted sum of the corresponding row
 For action $\alpha_1$,
 
 
-$
+$$
 
 \begin{aligned}
 R(\alpha_1\mid\mathbf{x})
@@ -397,13 +397,13 @@ R(\alpha_1\mid\mathbf{x})
 &=0+1.40+2.50=3.90.
 \end{aligned}
 
-$
+$$
 
 
 For action $\alpha_2$,
 
 
-$
+$$
 
 \begin{aligned}
 R(\alpha_2\mid\mathbf{x})
@@ -411,13 +411,13 @@ R(\alpha_2\mid\mathbf{x})
 &=2.40+0+1.25=3.65.
 \end{aligned}
 
-$
+$$
 
 
 For action $\alpha_3$,
 
 
-$
+$$
 
 \begin{aligned}
 R(\alpha_3\mid\mathbf{x})
@@ -425,30 +425,30 @@ R(\alpha_3\mid\mathbf{x})
 &=4.00+2.80+0=6.80.
 \end{aligned}
 
-$
+$$
 
 
 The risks are
 
 
-$
+$$
 
 \begin{array}{c|ccc}
 \text{Action} & \alpha_1 & \alpha_2 & \alpha_3\\ \hline
 R(\alpha_i\mid\mathbf{x}) & 3.90 & 3.65 & 6.80
 \end{array}.
 
-$
+$$
 
 
 The Bayes rule therefore chooses
 
 
-$
+$$
 
 \boxed{\alpha_2,\qquad 3.65<3.90<6.80.}
 
-$
+$$
 
 
 This is a key distinction: $\omega_1$ has the largest posterior probability ($0.40$),
@@ -461,24 +461,24 @@ unequal.
 Under zero-one loss,
 
 
-$
+$$
 
 R_{01}(\alpha_i\mid\mathbf{x})
 =1-P(\omega_i\mid\mathbf{x}).
 
-$
+$$
 
 
 Thus,
 
 
-$
+$$
 
 R_{01}(\alpha_1\mid\mathbf{x})=0.60,\qquad
 R_{01}(\alpha_2\mid\mathbf{x})=0.65,\qquad
 R_{01}(\alpha_3\mid\mathbf{x})=0.75.
 
-$
+$$
 
 
 The zero-one rule chooses $\alpha_1$, the class with the largest posterior. The
@@ -497,11 +497,11 @@ A boundary between two decision regions consists of points at which the correspo
 actions have equal conditional risk:
 
 
-$
+$$
 
 R(\alpha_i\mid\mathbf{x})=R(\alpha_j\mid\mathbf{x}).
 
-$
+$$
 
 
 An action is selected only when its risk is no greater than that of every other action.
@@ -513,7 +513,7 @@ observation. One can also average it over the marginal distribution of $\mathbf{
 obtain the overall risk of a fixed decision rule $\delta$:
 
 
-$
+$$
 
 R(\delta)
 =
@@ -522,7 +522,7 @@ R(\delta)
 R(\delta(\mathbf{X})\mid\mathbf{X})
 \right].
 
-$
+$$
 
 
 The conditional formulation is pointwise: for each observed $\mathbf{x}$, choose an action
