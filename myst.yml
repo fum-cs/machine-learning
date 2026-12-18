@@ -114,6 +114,10 @@ project:
           level: 0
         - file: "notebooks/MLE-Introduction.md"
           title: "Appendix: Maximum Likelihood Estimation (MLE)"
+        - file: "notebooks/Appendix-Bayesian-Decision-Theory-Risk.md"
+          title: "Appendix: Risk and Decision Rules in Bayesian Classification"
+        - file: "notebooks/Appendix-Bayesian-Decision-Theory-Risk.md"
+          title: "Appendix: Risk and Decision Rules in Bayesian Classification"
           level: 0
         - file: "notebooks/Appendix-BDT-Discrete-Features.md"
           title: "Appendix: Bayes Decision Theory — Discrete Features"
