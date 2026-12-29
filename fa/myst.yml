@@ -55,6 +55,7 @@ project:
       children:
         - file: Feature-Map.ipynb
         - file: Kernel-Trick.md
+        - file: Kernel-PCA.ipynb
         - file: Kernel-Regression.ipynb
     - title: یادگیری بیزی و آماری
       children:
