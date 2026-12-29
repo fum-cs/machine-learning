@@ -61,7 +61,7 @@ Normal-Eq-vs-GD}.md/ipynb`، `course-fall-2026/course-plan-fall-2026.md`،
 و `course-fall-2026/project/project-clinic-pt1-pt2-fa.md` (این چهار مورد به نسخهٔ **انگلیسی**
 نیاز دارند، نه فارسی).
 
-## ۱۸ صفحهٔ هم‌گام
+## ۱۹ صفحهٔ هم‌گام
 
 بقیهٔ صفحه‌های دوزبانه از نظر ساختاری یکی‌اند؛ فهرستشان با `--list-all`.
 
