@@ -12,7 +12,7 @@ Past offerings are frozen with git tags — see [semesters.md](semesters.md).
 
 ## Course aim
 
-An integrated view of **foundations of machine learning methods**, **evaluation of hypotheses and models**, and their use on problems of **moderate complexity**, with enough mathematics to apply classical methods carefully. The path is simple → hard: local models and clustering, then high dimensionality and why we reduce dimensions, then linear models and gradient methods, neural networks, dimensionality reduction (PCA/LDA), kernel methods, Bayesian learning, and latent-variable models (EM / GMM).
+An integrated view of **foundations of machine learning methods**, **evaluation of hypotheses and models**, and their use on problems of **moderate complexity**, with enough mathematics to apply classical methods carefully. The path is simple → hard: local models and clustering, then high dimensionality and why we reduce dimensions, then linear models and gradient methods, neural networks, dimensionality reduction (PCA/LDA), kernel methods including Kernel PCA, Bayesian learning, and latent-variable models (EM / GMM).
 
 By the end of the course, students should be able to formulate problems in supervised, semi-supervised, and unsupervised settings; implement and compare methods; evaluate with standard criteria; and reason about overfitting, the bias–variance tradeoff, and high-dimensional data.
 
