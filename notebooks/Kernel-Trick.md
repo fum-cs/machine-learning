@@ -223,7 +223,7 @@ The Kernel Trick is a powerful mathematical technique that allows linear algorit
 *   **Kernel Function:** $K(\mathbf{x}, \mathbf{z})$ computes the dot product in $\mathcal{F}$ directly.
 *   **Common Kernels:** Linear, Polynomial, RBF (Gaussian).
 *   **PSD kernel condition:** Characterizes valid kernels through positive-semidefinite Gram matrices.
-*   **Applications:** Kernel K-means, Kernel Ridge Regression, Kernel PCA, and Kernel LDA. The shared sample-based formulation is discussed in [Dual Representation and the Representer Theorem](Dual-Representation-and-Representer-Theorem.md).
+*   **Applications:** Kernel K-means (see the clustering section in [Kernel Regression](Kernel-Regression.ipynb)), Kernel Ridge Regression, Kernel PCA, and Kernel LDA. The shared sample-based formulation is discussed in [Dual Representation and the Representer Theorem](Dual-Representation-and-Representer-Theorem.md).
 *   **Trade-offs:** Enables non-linearity but can be computationally expensive for large datasets and requires careful kernel selection/tuning.
 
 ## Exercises
