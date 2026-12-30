@@ -73,6 +73,9 @@ project:
         - file: "notebooks/Kernel-Trick.md"
           title: "The Kernel Method (Kernel Trick)"
           level: 1
+        - file: "notebooks/Kernel-K-means.ipynb"
+          title: "Kernel K-means: Nonlinear Clustering"
+          level: 1
         - file: "notebooks/Dual-Representation-and-Representer-Theorem.md"
           title: "Dual Representation and the Representer Theorem"
           level: 1
