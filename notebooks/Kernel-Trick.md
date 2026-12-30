@@ -86,17 +86,9 @@ Several standard kernel functions exist, each corresponding to a different featu
 
     $$ K(\mathbf{x}, \mathbf{z}) = \exp\left(-\frac{\|\mathbf{x} - \mathbf{z}\|^2}{2\sigma^2}\right) = \exp(-\gamma \|\mathbf{x} - \mathbf{z}\|^2) $$
 
-    where $\gamma = 1/(2\sigma^2)$ is a hyperparameter. This is one of the most popular kernels. It corresponds to an *infinite-dimensional* feature space. It measures similarity based on distance; points close together in the input space have a kernel value close to 1, while points far apart have a value close to 0.
+    where $\gamma = 1/(2\sigma^2)$ is a hyperparameter. This is one of the most popular kernels. It corresponds to an *infinite-dimensional* feature space. Intuitively, expanding the exponential behind the Gaussian kernel produces features involving powers of the input of every order: unlike a degree-$d$ polynomial kernel, the expansion does not stop at any finite degree. The feature map therefore needs infinitely many coordinates. The kernel still evaluates their inner product directly, without constructing those coordinates. It measures similarity based on distance; points close together in the input space have a kernel value close to 1, while points far apart have a value close to 0.
 
-<!-- *   **String Kernels (Example: DNA Sequences):**
-    Kernels can be defined for non-vector data, such as strings. This is useful in bioinformatics (e.g., comparing DNA or protein sequences) or text processing.
-    A simple string kernel might count the number of shared *k*-mers (substrings of length *k*) between two strings.
-    **Example (Spectrum Kernel):** Let $s_1$ and $s_2$ be two DNA sequences (strings over the alphabet {A, C, G, T}). Let $k$ be a fixed integer (e.g., $k=3$).
-    The feature map $\phi(s)$ maps a sequence $s$ to a vector counting the occurrences of each possible $k$-mer. For $k=3$ over {A, C, G, T}, there are $4^3 = 64$ possible $k$-mers (AAA, AAC, ..., TTT).
-    $$ \phi(s) = (\text{#AAA in } s, \text{#AAC in } s, ..., \text{#TTT in } s) $$
-    The kernel is the dot product of these count vectors:
-    $$ K(s_1, s_2) = \phi(s_1)^T \phi(s_2) = \sum_{\alpha \in \{A,C,G,T\}^k} (\text{#}\alpha \text{ in } s_1) \times (\text{#}\alpha \text{ in } s_2) $$
-    This kernel measures the similarity between sequences based on their shared subsequence content without explicit alignment. More sophisticated string kernels exist (e.g., considering gaps). -->
+-->
 
 ## 7. Mercer's Theorem: When is K a Valid Kernel?
 
@@ -186,22 +178,6 @@ $$ \|\phi(\mathbf{x})\|^2 = K(\mathbf{x}, \mathbf{x}) $$
 
 So, the diagonal elements of the Gram matrix $\mathbf{K}$ give the squared norms of the data points in the feature space. This is useful, for instance, if we need to normalize points in $\mathcal{F}$.
 
-**Mean in Feature Space:**
-
-Given a dataset $\{\mathbf{x}_1, \mathbf{x}_2, ..., \mathbf{x}_n\}$, the mean of their representations in the feature space is:
-
-$$ \mathbf{m}_\phi = \frac{1}{n} \sum_{i=1}^n \phi(\mathbf{x}_i) $$
-
-While we usually cannot compute or store $\mathbf{m}_\phi$ directly (as it lives in $\mathcal{F}$), we can compute its dot product with any mapped point $\phi(\mathbf{x})$ using the kernel:
-
-$$ \phi(\mathbf{x})^T \mathbf{m}_\phi = \phi(\mathbf{x})^T \left( \frac{1}{n} \sum_{j=1}^n \phi(\mathbf{x}_j) \right) = \frac{1}{n} \sum_{j=1}^n \phi(\mathbf{x})^T \phi(\mathbf{x}_j) = \frac{1}{n} \sum_{j=1}^n K(\mathbf{x}, \mathbf{x}_j) $$
-
-Similarly, the squared norm of the mean vector can also be computed:
-
-$$ \|\mathbf{m}_\phi\|^2 = \mathbf{m}_\phi^T \mathbf{m}_\phi = \left( \frac{1}{n} \sum_{i=1}^n \phi(\mathbf{x}_i) \right)^T \left( \frac{1}{n} \sum_{j=1}^n \phi(\mathbf{x}_j) \right) = \frac{1}{n^2} \sum_{i=1}^n \sum_{j=1}^n \phi(\mathbf{x}_i)^T \phi(\mathbf{x}_j) = \frac{1}{n^2} \sum_{i=1}^n \sum_{j=1}^n K(\mathbf{x}_i, \mathbf{x}_j) $$
-
-This ability to work with the mean implicitly is crucial for algorithms like Kernel PCA that require centering the data in the feature space.
-
 **Distance between Points:**
 
 The distance between $\phi(\textbf{x}_i)$ and $\phi(\textbf{x}_{j})$ is
@@ -220,43 +196,7 @@ $$
   \sqrt{K(\textbf{x}_i,\textbf{x}_i) + K (\textbf{x}_{j}, \textbf{x}_{j}) - 2 K(\textbf{x}_i,\textbf{x}_{j})}
 $$
 
-**Total Variance in Feature Space:**
-
-The total variance of the data in the feature space measures the spread of the points $\phi(\mathbf{x}_i)$ around their mean $\mathbf{m}_\phi$. It's typically defined as the average squared distance from the mean:
-
-$$ \text{Var}_\phi = \frac{1}{n} \sum_{i=1}^n \|\phi(\mathbf{x}_i) - \mathbf{m}_\phi\|^2 $$
-
-We can compute this using kernels. Expanding the norm:
-
-$$ \|\phi(\mathbf{x}_i) - \mathbf{m}_\phi\|^2 = \|\phi(\mathbf{x}_i)\|^2 - 2 \phi(\mathbf{x}_i)^T \mathbf{m}_\phi + \|\mathbf{m}_\phi\|^2 $$
-
-Now, substitute the kernel expressions we found above:
-
-$$ \|\phi(\mathbf{x}_i) - \mathbf{m}_\phi\|^2 = K(\mathbf{x}_i, \mathbf{x}_i) - \frac{2}{n} \sum_{j=1}^n K(\mathbf{x}_i, \mathbf{x}_j) + \frac{1}{n^2} \sum_{k=1}^n \sum_{l=1}^n K(\mathbf{x}_k, \mathbf{x}_l) $$
-
-Summing over $i$ and dividing by $n$ gives the total variance, computable entirely from the kernel values $K(\mathbf{x}_i, \mathbf{x}_j)$. This calculation is central to Kernel PCA.
-
-**Normalizing Data in Feature Space:**
-
-Sometimes it's desirable to normalize the data points in the feature space. Two common types of normalization are:
-
-*   **Centering:** This involves subtracting the mean $\mathbf{m}_\phi$ from each point: 
-
-$\tilde{\phi}(\mathbf{x}_i) = \phi(\mathbf{x}_i) - \mathbf{m}_\phi$. 
-
-While we don't compute $\tilde{\phi}(\mathbf{x}_i)$ explicitly, we can compute the kernel matrix $\mathbf{\tilde{K}}$ corresponding to these centered points using the original kernel matrix $\mathbf{K}$. The operation effectively centers the data within $\mathcal{F}$. The formula for the centered kernel matrix $\mathbf{\tilde{K}}$ where $\tilde{K}_{ij} = \tilde{\phi}(\mathbf{x}_i)^T \tilde{\phi}(\mathbf{x}_j)$ is $\mathbf{\tilde{K}} = \mathbf{K} - \mathbf{1}_n \mathbf{K} - \mathbf{K} \mathbf{1}_n + \mathbf{1}_n \mathbf{K} \mathbf{1}_n$, where $\mathbf{1}_n$ is the $n \times n$ matrix with all entries equal to $1/n$. This is precisely the centering step used in Kernel PCA.
-
-*   **Unit Norm Scaling:** We can scale each point $\phi(\mathbf{x})$ to have a norm of 1 in the feature space:
-
-    $$ \phi_{norm}(\mathbf{x}) = \frac{\phi(\mathbf{x})}{\|\phi(\mathbf{x})\|} $$
-
-    provided $\|\phi(\mathbf{x})\| \neq 0$. Using $\|\phi(\mathbf{x})\|^2 = K(\mathbf{x}, \mathbf{x})$, we have $\|\phi(\mathbf{x})\| = \sqrt{K(\mathbf{x}, \mathbf{x})}$. The kernel function corresponding to these normalized points is:
-
-    $$ K_{norm}(\mathbf{x}, \mathbf{z}) = \phi_{norm}(\mathbf{x})^T \phi_{norm}(\mathbf{z}) = \frac{\phi(\mathbf{x})^T \phi(\mathbf{z})}{\|\phi(\mathbf{x})\| \|\phi(\mathbf{z})\|} = \frac{K(\mathbf{x}, \mathbf{z})}{\sqrt{K(\mathbf{x}, \mathbf{x})} \sqrt{K(\mathbf{z}, \mathbf{z})}} $$
-
-    This is sometimes called the "cosine kernel" or "normalized kernel". It ensures all points lie on the unit sphere of the feature space, $\|\phi_{norm}(\mathbf{x})\| = 1$.
-
-## 9. Advantages and Disadvantages of the Kernel Trick
+## 8. Advantages and Disadvantages of the Kernel Trick
 
 **Advantages:**
 
@@ -380,10 +320,10 @@ Kernel K-means can separate concentric or otherwise nonlinearly separable cluste
 
 1. Take $\mathbf{x} = (x_1, x_2) \in \mathbb{R}^2$ and $K(\mathbf{x}, \mathbf{z}) = (1 + \mathbf{x}^\top \mathbf{z})^2$. Find an explicit feature map $\phi$ with $K(\mathbf{x}, \mathbf{z}) = \phi(\mathbf{x})^\top \phi(\mathbf{z})$, and count the dimension of the feature space.
 2. Show that the Gaussian kernel $K(\mathbf{x},\mathbf{z}) = \exp(-\|\mathbf{x}-\mathbf{z}\|^2 / 2\sigma^2)$ corresponds to an *infinite-dimensional* feature space, by expanding it with the Taylor series of $e^t$ and identifying the coefficients.
-3. Use Mercer's theorem to decide which of $K(\mathbf{x},\mathbf{z}) = \|\mathbf{x}-\mathbf{z}\|$, $K(\mathbf{x},\mathbf{z}) = (\mathbf{x}^\top\mathbf{z})^3$ and $K(\mathbf{x},\mathbf{z}) = \mathbf{x}^\top \mathbf{z} - 1$ are valid kernels. For the invalid ones, exhibit a finite set of points whose Gram matrix has a negative eigenvalue.
-4. Kernel ridge regression solves $(K + \lambda I)\alpha = y$. Show that when $\lambda \to 0$ and $K$ is invertible this interpolates the data, and explain why a large $\sigma$ in the RBF kernel makes the solution smoother (hint: look at the Gram matrix).
-5. Derive kernel k-means from the SSE identity of the standard algorithm, and check that with the linear kernel every formula reduces to the usual k-means update.
-6. The cost of the kernel trick is the $n \times n$ Gram matrix. Estimate the memory for $n = 10^5$ stored in float64, and explain which part of the algorithm (computation, storage, or both) the kernel trick actually saves.
+2. Use the PSD kernel condition to decide which of $K(\mathbf{x},\mathbf{z}) = \|\mathbf{x}-\mathbf{z}\|$, $K(\mathbf{x},\mathbf{z}) = (\mathbf{x}^\top\mathbf{z})^3$ and $K(\mathbf{x},\mathbf{z}) = \mathbf{x}^\top \mathbf{z} - 1$ are valid kernels. For the invalid ones, exhibit a finite set of points whose Gram matrix has a negative eigenvalue.
+3. Kernel ridge regression solves $(K + \lambda I)\alpha = y$. Show that when $\lambda \to 0$ and $K$ is invertible this interpolates the data, and explain why a large $\sigma$ in the RBF kernel makes the solution smoother (hint: look at the Gram matrix).
+4. Derive kernel k-means from the SSE identity of the standard algorithm, and check that with the linear kernel every formula reduces to the usual k-means update.
+5. The cost of the kernel trick is the $n \times n$ Gram matrix. Estimate the memory for $n = 10^5$ stored in float64, and explain which part of the algorithm (computation, storage, or both) the kernel trick actually saves.
 
 ---
 
