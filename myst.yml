@@ -76,6 +76,9 @@ project:
         - file: "notebooks/Dual-Representation-and-Representer-Theorem.md"
           title: "Dual Representation and the Representer Theorem"
           level: 1
+        - file: "notebooks/Kernel-K-means.ipynb"
+          title: "Kernel K-means: Nonlinear Clustering"
+          level: 1
         - file: "notebooks/Kernel-Regression.ipynb"
           title: "Kernel Regression and Kernel K-means Clustering"
           level: 1
@@ -169,6 +172,7 @@ project:
         - file: "notebooks/Feature-Map.ipynb"
         - file: "notebooks/Kernel-Trick.md"
         - file: "notebooks/Dual-Representation-and-Representer-Theorem.md"
+        - file: "notebooks/Kernel-K-means.ipynb"
         - file: "notebooks/Kernel-Regression.ipynb"
         - file: "notebooks/Kernel-PCA.ipynb"
         - file: "notebooks/Kernel-LDA.ipynb"
