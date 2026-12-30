@@ -55,9 +55,10 @@ project:
       children:
         - file: Feature-Map.ipynb
         - file: Kernel-Trick.md
+        - file: Dual-Representation-and-Representer-Theorem.md
+        - file: Kernel-Regression.ipynb
         - file: Kernel-PCA.ipynb
         - file: Kernel-LDA.ipynb
-        - file: Kernel-Regression.ipynb
     - title: یادگیری بیزی و آماری
       children:
         - file: Naive-Bayes.ipynb
