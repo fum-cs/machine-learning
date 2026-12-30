@@ -377,6 +377,143 @@ k-means کرنلی می‌تواند خوشه‌های هم‌مرکز یا خو
 
 ---
 
+### مثال: خوشه‌بندی دو دایرهٔ هم‌مرکز
+
+در این مثال، k-means معمولی و k-means کرنلی با کرنل RBF را روی یک مجموعه‌دادهٔ دوبعدی یکسان مقایسه می‌کنیم. دو گروه به شکل دو دایرهٔ هم‌مرکز هستند؛ بنابراین در فضای ورودی نمی‌توان آن‌ها را با یک مرز خطی از هم جدا کرد.
+
+پیاده‌سازی زیر از فرمول فاصله در فضای ویژگی که در بالا به دست آوردیم استفاده می‌کند. ابتدا ماتریس گرام ساخته می‌شود و سپس تمام گام‌های تخصیص فقط با مقدارهای کرنل انجام می‌شوند؛ نه نگاشت ویژگی به‌صورت صریح محاسبه می‌شود و نه مرکز خوشه در فضای ویژگی ساخته می‌شود. از چند مقداردهی اولیهٔ تصادفی استفاده می‌کنیم، زیرا k-means کرنلی نیز مانند k-means معمولی ممکن است به کمینه‌های محلی متفاوتی همگرا شود.
+
+برچسب‌های واقعی به هیچ‌یک از دو الگوریتم خوشه‌بندی داده نمی‌شوند. این برچسب‌ها فقط پس از پایان خوشه‌بندی برای محاسبهٔ شاخص Adjusted Rand (یا ARI) به کار می‌روند؛ این شاخص میزان توافق افراز به‌دست‌آمده با گروه‌های واقعی را ارزیابی می‌کند.
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.cluster import KMeans
+from sklearn.datasets import make_circles
+from sklearn.metrics import adjusted_rand_score
+from sklearn.metrics.pairwise import rbf_kernel
+from sklearn.preprocessing import StandardScaler
+
+
+# Generate two concentric circles.
+X, y = make_circles(
+    n_samples=600,
+    factor=0.35,
+    noise=0.06,
+    random_state=7,
+)
+X = StandardScaler().fit_transform(X)
+
+# Ordinary K-means in the original input space.
+kmeans = KMeans(n_clusters=2, n_init=20, random_state=7)
+labels_kmeans = kmeans.fit_predict(X)
+
+
+def kernel_kmeans(K, n_clusters=2, n_init=10, max_iter=100, random_state=7):
+    """Kernel K-means using only the Gram matrix K."""
+    rng = np.random.default_rng(random_state)
+    n_samples = K.shape[0]
+    diagonal = np.diag(K)
+    best_labels = None
+    best_objective = np.inf
+
+    for _ in range(n_init):
+        # Start from a random, balanced partition.
+        labels = np.arange(n_samples) % n_clusters
+        rng.shuffle(labels)
+        valid = True
+
+        for _ in range(max_iter):
+            distances = np.full((n_samples, n_clusters), np.inf)
+
+            for cluster in range(n_clusters):
+                members = np.flatnonzero(labels == cluster)
+                if members.size == 0:
+                    valid = False
+                    break
+
+                K_cluster = K[np.ix_(members, members)]
+                distances[:, cluster] = (
+                    diagonal
+                    - 2 * K[:, members].mean(axis=1)
+                    + K_cluster.mean()
+                )
+
+            if not valid:
+                break
+
+            new_labels = distances.argmin(axis=1)
+
+            if np.array_equal(new_labels, labels):
+                break
+
+            # Restart if an update produces an empty cluster.
+            if np.unique(new_labels).size < n_clusters:
+                valid = False
+                break
+
+            labels = new_labels
+
+        if not valid or np.unique(labels).size != n_clusters:
+            continue
+
+        # The sum of squared feature-space distances for this partition.
+        objective = 0.0
+        for cluster in range(n_clusters):
+            members = np.flatnonzero(labels == cluster)
+            K_cluster = K[np.ix_(members, members)]
+            objective += (
+                diagonal[members].sum()
+                - K_cluster.sum() / members.size
+            )
+
+        if objective < best_objective:
+            best_objective = objective
+            best_labels = labels.copy()
+
+    if best_labels is None:
+        raise RuntimeError("Kernel K-means failed to find a valid partition.")
+
+    return best_labels, best_objective
+
+
+# Build the RBF Gram matrix and run Kernel K-means.
+gamma = 1.0
+K = rbf_kernel(X, gamma=gamma)
+labels_kernel, kernel_objective = kernel_kmeans(K)
+
+# The true labels are used only to evaluate the unsupervised results.
+print(f"Ordinary K-means ARI: {adjusted_rand_score(y, labels_kmeans):.3f}")
+print(f"Kernel K-means ARI:  {adjusted_rand_score(y, labels_kernel):.3f}")
+
+fig, axes = plt.subplots(1, 3, figsize=(15, 4.5))
+
+axes[0].scatter(X[:, 0], X[:, 1], c=y, cmap="coolwarm", s=12)
+axes[0].set_title("Original data (true groups)")
+
+axes[1].scatter(X[:, 0], X[:, 1], c=labels_kmeans, cmap="coolwarm", s=12)
+axes[1].set_title("Ordinary K-means")
+
+axes[2].scatter(X[:, 0], X[:, 1], c=labels_kernel, cmap="coolwarm", s=12)
+axes[2].set_title("RBF Kernel K-means")
+
+for ax in axes:
+    ax.set_xlabel("$x_1$")
+    ax.set_ylabel("$x_2$")
+    ax.set_aspect("equal", adjustable="datalim")
+    ax.grid(alpha=0.2)
+
+plt.tight_layout()
+plt.show()
+```
+
+### تفسیر نتیجه
+
+برای این مجموعه‌داده و پارامترهای انتخاب‌شده، مقدار ARI در k-means معمولی نزدیک صفر است: افراز وُرونوی خطی آن، ساختار دایره‌ای را به ناحیه‌های زاویه‌ای تقسیم می‌کند و حلقهٔ داخلی را از حلقهٔ بیرونی جدا نمی‌سازد. در مقابل، k-means کرنلی با کرنل RBF در این اجرا دو حلقه را به‌درستی بازیابی می‌کند (مقدار ARI برابر ۱ است).
+
+این مثال برای نمایش توانایی روش است و به این معنا نیست که k-means کرنلی همیشه از k-means معمولی بهتر عمل می‌کند. نتیجه به نوع کرنل، پارامترهای آن (در این مثال $\\gamma=1$) و مقداردهی اولیه وابسته است. کد چند بار با مقداردهی اولیهٔ متفاوت اجرا می‌شود و افرازی را نگه می‌دارد که مجموع مربع فاصله‌های درون‌خوشه‌ای در فضای ویژگی برای آن کمینه باشد.
+
 ## تمرین‌ها
 
 1. $\mathbf{x} = (x_1, x_2) \in \mathbb{R}^2$ و $K(\mathbf{x}, \mathbf{z}) = (1 + \mathbf{x}^\top \mathbf{z})^2$
