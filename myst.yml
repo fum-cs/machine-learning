@@ -73,14 +73,17 @@ project:
         - file: "notebooks/Kernel-Trick.md"
           title: "The Kernel Method (Kernel Trick)"
           level: 1
+        - file: "notebooks/Dual-Representation-and-Representer-Theorem.md"
+          title: "Dual Representation and the Representer Theorem"
+          level: 1
+        - file: "notebooks/Kernel-Regression.ipynb"
+          title: "Kernel Regression: From Linear to Nonlinear Modeling"
+          level: 1
         - file: "notebooks/Kernel-PCA.ipynb"
           title: "Kernel PCA: Nonlinear Dimensionality Reduction"
           level: 1
         - file: "notebooks/Kernel-LDA.ipynb"
           title: "Kernel LDA: Nonlinear Discriminant Analysis"
-          level: 1
-        - file: "notebooks/Kernel-Regression.ipynb"
-          title: "Kernel Regression: From Linear to Nonlinear Modeling"
           level: 1
         - file: "notebooks/Naive-Bayes.ipynb"
           title: "Naive Bayes Classification"
@@ -165,9 +168,10 @@ project:
       children:
         - file: "notebooks/Feature-Map.ipynb"
         - file: "notebooks/Kernel-Trick.md"
+        - file: "notebooks/Dual-Representation-and-Representer-Theorem.md"
+        - file: "notebooks/Kernel-Regression.ipynb"
         - file: "notebooks/Kernel-PCA.ipynb"
         - file: "notebooks/Kernel-LDA.ipynb"
-        - file: "notebooks/Kernel-Regression.ipynb"
     - title: Bayesian and Statistical Learning
       children:
         - file: "notebooks/Naive-Bayes.ipynb"
