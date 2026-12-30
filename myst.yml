@@ -140,6 +140,9 @@ project:
         - file: "notebooks/Linear-Models-Advanced-Topics.ipynb"
           title: "Linear Models — Reference Appendix"
           level: 1
+        - file: "notebooks/Appendix-RKHS.md"
+          title: "Appendix: Hilbert Spaces and Reproducing Kernel Hilbert Spaces"
+          level: 0
     - format: tex
       template: plain_latex_book
       output: _build/exports/machine-learning-book-tex.zip
@@ -210,6 +213,8 @@ project:
           title: "Appendix: Maximum Likelihood Estimation (MLE)"
         - file: "notebooks/Appendix-PCA-and-LDA.ipynb"
           title: "Appendix: PCA and LDA Comparison (Original Notebook)"
+        - file: "notebooks/Appendix-RKHS.md"
+          title: "Appendix: Hilbert Spaces and Reproducing Kernel Hilbert Spaces"
         - file: notebooks/Appendix-k-Means-Differentiation.md
         - file: "notebooks/Appendix-Clustering-Measures-and-Variants.ipynb"
           title: "Appendix: Further Clustering Measures and k-Means Variants"
