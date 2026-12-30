@@ -171,6 +171,7 @@ project:
       children:
         - file: "notebooks/Feature-Map.ipynb"
         - file: "notebooks/Kernel-Trick.md"
+        - file: "notebooks/Kernel-K-means.ipynb"
         - file: "notebooks/Dual-Representation-and-Representer-Theorem.md"
         - file: "notebooks/Kernel-Regression.ipynb"
         - file: "notebooks/Kernel-PCA.ipynb"
