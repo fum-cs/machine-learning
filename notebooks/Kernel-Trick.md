@@ -87,16 +87,6 @@ Several standard kernel functions exist, each corresponding to a different featu
 
     where $\gamma = 1/(2\sigma^2)$ is a hyperparameter. This is one of the most popular kernels. It corresponds to an *infinite-dimensional* feature space. It measures similarity based on distance; points close together in the input space have a kernel value close to 1, while points far apart have a value close to 0.
 
-**String Kernels (Example: DNA Sequences):**
-    Kernels can be defined for non-vector data, such as strings. This is useful in bioinformatics (e.g., comparing DNA or protein sequences) or text processing.
-    A simple string kernel might count the number of shared *k*-mers (substrings of length *k*) between two strings.
-    **Example (Spectrum Kernel):** Let $s_1$ and $s_2$ be two DNA sequences (strings over the alphabet {A, C, G, T}). Let $k$ be a fixed integer (e.g., $k=3$).
-    The feature map $\phi(s)$ maps a sequence $s$ to a vector counting the occurrences of each possible $k$-mer. For $k=3$ over {A, C, G, T}, there are $4^3 = 64$ possible $k$-mers (AAA, AAC, ..., TTT).
-    $$ \phi(s) = (\text{#AAA in } s, \text{#AAC in } s, ..., \text{#TTT in } s) $$
-    The kernel is the dot product of these count vectors:
-    $$ K(s_1, s_2) = \phi(s_1)^T \phi(s_2) = \sum_{\alpha \in \{A,C,G,T\}^k} (\text{#}\alpha \text{ in } s_1) \times (\text{#}\alpha \text{ in } s_2) $$
-    This kernel measures the similarity between sequences based on their shared subsequence content without explicit alignment. More sophisticated string kernels exist (e.g., considering gaps).
-
 ## 7. Mercer's Theorem: When is K a Valid Kernel?
 
 Not every function $K(\mathbf{x}, \mathbf{z})$ can be interpreted as a dot product $\phi(\mathbf{x})^T \phi(\mathbf{z})$ in some feature space (specifically, a Hilbert space). **Mercer's Theorem** provides the condition for a function to be a valid kernel.
