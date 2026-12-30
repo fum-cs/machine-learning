@@ -88,8 +88,6 @@ Several standard kernel functions exist, each corresponding to a different featu
 
     where $\gamma = 1/(2\sigma^2)$ is a hyperparameter. This is one of the most popular kernels. It corresponds to an *infinite-dimensional* feature space. Intuitively, expanding the exponential behind the Gaussian kernel produces features involving powers of the input of every order: unlike a degree-$d$ polynomial kernel, the expansion does not stop at any finite degree. The feature map therefore needs infinitely many coordinates. The kernel still evaluates their inner product directly, without constructing those coordinates. It measures similarity based on distance; points close together in the input space have a kernel value close to 1, while points far apart have a value close to 0.
 
--->
-
 ## 7. Positive-semidefinite Gram matrices: what makes a valid kernel?
 
 Not every symmetric similarity function can be used as a kernel. A valid positive-semidefinite (PSD) kernel has the property that **for every finite collection of data points**, the corresponding Gram matrix is symmetric and PSD. This is the key condition behind the kernel methods in this course.
@@ -140,7 +138,7 @@ Conversely, a symmetric function whose Gram matrix is PSD for every finite set o
 - Sums and nonnegative scalar multiples of valid kernels are valid kernels; products of valid kernels are valid as well.
 - Linear, polynomial (with appropriate parameters), and Gaussian/RBF kernels are standard examples.
 
-## 8. Further Interpretations## 8. Further Interpretations and Operations in Feature Space (via Kernels)
+## 8. Further Interpretations and Operations in Feature Space (via Kernels)
 
 The kernel trick not only allows us to run algorithms implicitly in the feature space $\mathcal{F}$ but also enables us to understand and compute certain properties related to the data within that space, all without needing the explicit coordinates $\phi(\mathbf{x})$.
 
