@@ -136,15 +136,7 @@ $\phi(\mathbf{z})$ را حساب کنیم، می‌توانیم از آن در �
     ویژگی *بی‌نهایت‌بعد* است. شباهت را بر پایهٔ فاصله می‌سنجد؛ نقطه‌هایی که در فضای ورودی نزدیک هم‌اند
     مقدار کرنل نزدیک به 1 دارند و نقطه‌های دور مقدار نزدیک به 0.
 
-<!-- *   **String Kernels (Example: DNA Sequences):**
-    Kernels can be defined for non-vector data, such as strings. This is useful in bioinformatics (e.g., comparing DNA or protein sequences) or text processing.
-    A simple string kernel might count the number of shared *k*-mers (substrings of length *k*) between two strings.
-    **Example (Spectrum Kernel):** Let $s_1$ and $s_2$ be two DNA sequences (strings over the alphabet {A, C, G, T}). Let $k$ be a fixed integer (e.g., $k=3$).
-    The feature map $\phi(s)$ maps a sequence $s$ to a vector counting the occurrences of each possible $k$-mer. For $k=3$ over {A, C, G, T}, there are $4^3 = 64$ possible $k$-mers (AAA, AAC, ..., TTT).
-    $$ \phi(s) = (\text{#AAA in } s, \text{#AAC in } s, ..., \text{#TTT in } s) $$
-    The kernel is the dot product of these count vectors:
-    $$ K(s_1, s_2) = \phi(s_1)^T \phi(s_2) = \sum_{\alpha \in \{A,C,G,T\}^k} (\text{#}\alpha \text{ in } s_1) \times (\text{#}\alpha \text{ in } s_2) $$
-    This kernel measures the similarity between sequences based on their shared subsequence content without explicit alignment. More sophisticated string kernels exist (e.g., considering gaps). -->
+-->
 
 ## 7. قضیهٔ مرسر: چه زمانی K کرنل معتبر است؟
 
@@ -262,25 +254,6 @@ $$ \|\phi(\mathbf{x})\|^2 = K(\mathbf{x}, \mathbf{x}) $$
 پس درایه‌های قطری ماتریس گرام $\mathbf{K}$ مربع نُرم نقطه‌های داده در فضای ویژگی را می‌دهند. این
 مثلاً وقتی لازم است نقطه‌ها را در $\mathcal{F}$ نرمال کنیم سودمند است.
 
-**میانگین در فضای ویژگی:**
-
-با مجموعه‌دادهٔ $\{\mathbf{x}_1, \mathbf{x}_2, ..., \mathbf{x}_n\}$، میانگین نمایش‌هایشان در فضای
-ویژگی چنین است:
-
-$$ \mathbf{m}_\phi = \frac{1}{n} \sum_{i=1}^n \phi(\mathbf{x}_i) $$
-
-هرچند معمولاً نمی‌توانیم $\mathbf{m}_\phi$ را مستقیماً حساب یا نگه داریم (چون در $\mathcal{F}$ زندگی
-می‌کند)، می‌توانیم ضرب داخلی‌اش با هر نقطهٔ نگاشت‌شدهٔ $\phi(\mathbf{x})$ را با کرنل حساب کنیم:
-
-$$ \phi(\mathbf{x})^T \mathbf{m}_\phi = \phi(\mathbf{x})^T \left( \frac{1}{n} \sum_{j=1}^n \phi(\mathbf{x}_j) \right) = \frac{1}{n} \sum_{j=1}^n \phi(\mathbf{x})^T \phi(\mathbf{x}_j) = \frac{1}{n} \sum_{j=1}^n K(\mathbf{x}, \mathbf{x}_j) $$
-
-به‌همین‌ترتیب مربع نُرم بردار میانگین را هم می‌توان حساب کرد:
-
-$$ \|\mathbf{m}_\phi\|^2 = \mathbf{m}_\phi^T \mathbf{m}_\phi = \left( \frac{1}{n} \sum_{i=1}^n \phi(\mathbf{x}_i) \right)^T \left( \frac{1}{n} \sum_{j=1}^n \phi(\mathbf{x}_j) \right) = \frac{1}{n^2} \sum_{i=1}^n \sum_{j=1}^n \phi(\mathbf{x}_i)^T \phi(\mathbf{x}_j) = \frac{1}{n^2} \sum_{i=1}^n \sum_{j=1}^n K(\mathbf{x}_i, \mathbf{x}_j) $$
-
-این توانایی کار کردن با میانگین به‌صورت ضمنی برای الگوریتم‌هایی مثل PCA کرنلی که به مرکز کردن داده در
-فضای ویژگی نیاز دارند حیاتی است.
-
 **فاصلهٔ میان نقطه‌ها:**
 
 فاصلهٔ $\phi(\textbf{x}_i)$ و $\phi(\textbf{x}_{j})$ چنین است
@@ -299,55 +272,7 @@ $$
   \sqrt{K(\textbf{x}_i,\textbf{x}_i) + K (\textbf{x}_{j}, \textbf{x}_{j}) - 2 K(\textbf{x}_i,\textbf{x}_{j})}
 $$
 
-**واریانس کل در فضای ویژگی:**
-
-واریانس کل داده در فضای ویژگی پخش‌شدگی نقطه‌های $\phi(\mathbf{x}_i)$ حول میانگینشان
-$\mathbf{m}_\phi$ را می‌سنجد. معمولاً به‌صورت میانگین مربع فاصله از میانگین تعریف می‌شود:
-
-$$ \text{Var}_\phi = \frac{1}{n} \sum_{i=1}^n \|\phi(\mathbf{x}_i) - \mathbf{m}_\phi\|^2 $$
-
-می‌توانیم این را با کرنل حساب کنیم. با بسط نُرم:
-
-$$ \|\phi(\mathbf{x}_i) - \mathbf{m}_\phi\|^2 = \|\phi(\mathbf{x}_i)\|^2 - 2 \phi(\mathbf{x}_i)^T \mathbf{m}_\phi + \|\mathbf{m}_\phi\|^2 $$
-
-حالا بیان‌های کرنلی را که بالا یافتیم جای‌گذاری کنید:
-
-$$ \|\phi(\mathbf{x}_i) - \mathbf{m}_\phi\|^2 = K(\mathbf{x}_i, \mathbf{x}_i) - \frac{2}{n} \sum_{j=1}^n K(\mathbf{x}_i, \mathbf{x}_j) + \frac{1}{n^2} \sum_{k=1}^n \sum_{l=1}^n K(\mathbf{x}_k, \mathbf{x}_l) $$
-
-جمع روی $i$ و تقسیم بر $n$ واریانس کل را می‌دهد که کاملاً از مقدارهای کرنل
-$K(\mathbf{x}_i, \mathbf{x}_j)$ حساب‌شدنی است. این محاسبه در PCA کرنلی مرکزی است.
-
-**نرمال‌سازی داده در فضای ویژگی:**
-
-بعضی وقت‌ها نرمال کردن نقطه‌های داده در فضای ویژگی مطلوب است. دو نوع رایج نرمال‌سازی:
-
-*   **مرکز کردن:** یعنی کم کردن میانگین $\mathbf{m}_\phi$ از هر نقطه:
-
-$\tilde{\phi}(\mathbf{x}_i) = \phi(\mathbf{x}_i) - \mathbf{m}_\phi$.
-
-هرچند $\tilde{\phi}(\mathbf{x}_i)$ را صریح حساب نمی‌کنیم، می‌توانیم ماتریس کرنل $\mathbf{\tilde{K}}$
-متناظر با این نقطه‌های مرکزشده را از ماتریس کرنل اصلی $\mathbf{K}$ حساب کنیم. این عملیات عملاً داده
-را در $\mathcal{F}$ مرکز می‌کند. فرمول ماتریس کرنل مرکزشدهٔ $\mathbf{\tilde{K}}$ که در آن
-$\tilde{K}_{ij} = \tilde{\phi}(\mathbf{x}_i)^T \tilde{\phi}(\mathbf{x}_j)$ چنین است:
-$\mathbf{\tilde{K}} = \mathbf{K} - \mathbf{1}_n \mathbf{K} - \mathbf{K} \mathbf{1}_n + \mathbf{1}_n \mathbf{K} \mathbf{1}_n$،
-که $\mathbf{1}_n$ ماتریسی $n \times n$ است با همهٔ درایه‌های برابر $1/n$. این دقیقاً همان گام مرکز
-کردن است که در PCA کرنلی استفاده می‌شود.
-
-*   **مقیاس‌بندی به نُرم واحد:** می‌توانیم هر نقطهٔ $\phi(\mathbf{x})$ را چنان مقیاس کنیم که در فضای
-    ویژگی نُرمی برابر 1 داشته باشد:
-
-    $$ \phi_{norm}(\mathbf{x}) = \frac{\phi(\mathbf{x})}{\|\phi(\mathbf{x})\|} $$
-
-    به‌شرط $\|\phi(\mathbf{x})\| \neq 0$. با $\|\phi(\mathbf{x})\|^2 = K(\mathbf{x}, \mathbf{x})$،
-    داریم $\|\phi(\mathbf{x})\| = \sqrt{K(\mathbf{x}, \mathbf{x})}$. تابع کرنل متناظر با این نقطه‌های
-    نرمال‌شده چنین است:
-
-    $$ K_{norm}(\mathbf{x}, \mathbf{z}) = \phi_{norm}(\mathbf{x})^T \phi_{norm}(\mathbf{z}) = \frac{\phi(\mathbf{x})^T \phi(\mathbf{z})}{\|\phi(\mathbf{x})\| \|\phi(\mathbf{z})\|} = \frac{K(\mathbf{x}, \mathbf{z})}{\sqrt{K(\mathbf{x}, \mathbf{x})} \sqrt{K(\mathbf{z}, \mathbf{z})}} $$
-
-    این را گاهی «کرنل کسینوسی» یا «کرنل نرمال‌شده» می‌نامند. تضمین می‌کند همهٔ نقطه‌ها روی کرهٔ واحد
-    فضای ویژگی باشند، $\|\phi_{norm}(\mathbf{x})\| = 1$.
-
-## 9. مزایا و معایب ترفند کرنل
+## 8. مزایا و معایب ترفند کرنل
 
 **مزایا:**
 
@@ -499,16 +424,16 @@ k-means کرنلی می‌تواند خوشه‌های هم‌مرکز یا خو
    ویژگی را بشمارید.
 2. نشان دهید کرنل گاوسی $K(\mathbf{x},\mathbf{z}) = \exp(-\|\mathbf{x}-\mathbf{z}\|^2 / 2\sigma^2)$
    متناظر با فضای ویژگی *بی‌نهایت‌بعد* است، با بسط دادنش با سری تیلور $e^t$ و شناسایی ضریب‌ها.
-3. با قضیهٔ مرسر تعیین کنید کدام‌یک از $K(\mathbf{x},\mathbf{z}) = \|\mathbf{x}-\mathbf{z}\|$،
+2. با شرط PSD بودن کرنل تعیین کنید کدام‌یک از $K(\mathbf{x},\mathbf{z}) = \|\mathbf{x}-\mathbf{z}\|$،
    $K(\mathbf{x},\mathbf{z}) = (\mathbf{x}^\top\mathbf{z})^3$ و
    $K(\mathbf{x},\mathbf{z}) = \mathbf{x}^\top \mathbf{z} - 1$ کرنل معتبرند. برای نامعتبرها مجموعهٔ
    متناهی از نقطه‌ها را نشان دهید که ماتریس گرامشان مقدار ویژهٔ منفی دارد.
-4. ریج کرنلی معادلهٔ $(K + \lambda I)\alpha = y$ را حل می‌کند. نشان دهید وقتی $\lambda \to 0$ و $K$
+3. ریج کرنلی معادلهٔ $(K + \lambda I)\alpha = y$ را حل می‌کند. نشان دهید وقتی $\lambda \to 0$ و $K$
    وارون‌پذیر است این کار داده را درون‌یابی می‌کند، و توضیح دهید چرا $\sigma$ بزرگ در کرنل RBF جواب
    را هموارتر می‌کند (راهنما: به ماتریس گرام نگاه کنید).
-5. k-means کرنلی را از اتحاد SSE الگوریتم استاندارد استنتاج کنید و بررسی کنید که با کرنل خطی هر
+4. k-means کرنلی را از اتحاد SSE الگوریتم استاندارد استنتاج کنید و بررسی کنید که با کرنل خطی هر
    فرمول به به‌روزرسانی معمول k-means فرو می‌کاهد.
-6. هزینهٔ ترفند کرنل همان ماتریس گرام $n \times n$ است. حافظهٔ لازم برای $n = 10^5$ با ذخیره در
+5. هزینهٔ ترفند کرنل همان ماتریس گرام $n \times n$ است. حافظهٔ لازم برای $n = 10^5$ با ذخیره در
    float64 را برآورد کنید و توضیح دهید ترفند کرنل واقعاً کدام بخش الگوریتم (محاسبه، ذخیره یا هر دو) را
    صرفه‌جویی می‌کند.
 
