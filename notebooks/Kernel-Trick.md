@@ -198,7 +198,7 @@ The Kernel Trick is a powerful mathematical technique that allows linear algorit
 *   **Feature Mapping:** Transforming data $\mathbf{x} \in \mathcal{X}$ to $\phi(\mathbf{x}) \in \mathcal{F}$.
 *   **Kernel Function:** $K(\mathbf{x}, \mathbf{z})$ computes the dot product in $\mathcal{F}$ directly.
 *   **Common Kernels:** Linear, Polynomial, RBF (Gaussian).
-*   **Mercer's Theorem:** Defines the condition (positive semidefinite Gram matrix) for a function to be a valid kernel.
+*   **PSD kernel condition:** Characterizes valid kernels through positive-semidefinite Gram matrices.
 *   **Applications:** Kernel K-means, Kernel Ridge Regression, Kernel PCA, and Kernel LDA. The shared sample-based formulation is discussed in [Dual Representation and the Representer Theorem](Dual-Representation-and-Representer-Theorem.md).
 *   **Trade-offs:** Enables non-linearity but can be computationally expensive for large datasets and requires careful kernel selection/tuning.
 
@@ -299,7 +299,6 @@ Kernel K-means can separate concentric or otherwise nonlinearly separable cluste
 ## Exercises
 
 1. Take $\mathbf{x} = (x_1, x_2) \in \mathbb{R}^2$ and $K(\mathbf{x}, \mathbf{z}) = (1 + \mathbf{x}^\top \mathbf{z})^2$. Find an explicit feature map $\phi$ with $K(\mathbf{x}, \mathbf{z}) = \phi(\mathbf{x})^\top \phi(\mathbf{z})$, and count the dimension of the feature space.
-2. Show that the Gaussian kernel $K(\mathbf{x},\mathbf{z}) = \exp(-\|\mathbf{x}-\mathbf{z}\|^2 / 2\sigma^2)$ corresponds to an *infinite-dimensional* feature space, by expanding it with the Taylor series of $e^t$ and identifying the coefficients.
 2. Use the PSD kernel condition to decide which of $K(\mathbf{x},\mathbf{z}) = \|\mathbf{x}-\mathbf{z}\|$, $K(\mathbf{x},\mathbf{z}) = (\mathbf{x}^\top\mathbf{z})^3$ and $K(\mathbf{x},\mathbf{z}) = \mathbf{x}^\top \mathbf{z} - 1$ are valid kernels. For the invalid ones, exhibit a finite set of points whose Gram matrix has a negative eigenvalue.
 3. Kernel ridge regression solves $(K + \lambda I)\alpha = y$. Show that when $\lambda \to 0$ and $K$ is invertible this interpolates the data, and explain why a large $\sigma$ in the RBF kernel makes the solution smoother (hint: look at the Gram matrix).
 4. Derive kernel k-means from the SSE identity of the standard algorithm, and check that with the linear kernel every formula reduces to the usual k-means update.
