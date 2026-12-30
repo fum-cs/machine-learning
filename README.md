@@ -30,7 +30,7 @@ By the end of the course, students should be able to formulate problems in super
 8. Gradient methods (GD / SGD)  
 9. Multilayer neural networks and backpropagation  
 10. PCA and LDA (dimensionality reduction)  
-11. Kernel methods (feature maps, kernel trick, Kernel PCA, kernel regression)  
+11. Kernel methods (feature maps, kernel trick, Kernel PCA, Kernel LDA, kernel regression)  
 12. MLE, Naive Bayes, Bayesian learning, Bayesian decision theory  
 13. Gaussian mixtures and EM  
 14. Learning to rank 
