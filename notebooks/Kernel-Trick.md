@@ -343,6 +343,8 @@ $$
      - $\text{avg}_{ji} = \frac{1}{n_i} \sum_{\mathbf{x}_a \in C_i} K(\mathbf{x}_a, \mathbf{x}_j)$
    - Compute the distance:
      $d(\mathbf{x}_j, C_i) = \text{sqnorm}_i - 2 \cdot \text{avg}_{ji}$
+
+     The term $K(\mathbf{x}_j,\mathbf{x}_j)$ from the full squared-distance formula is omitted here because it does not depend on the candidate cluster $C_i$ and therefore cannot change the assignment. Add it when reporting the actual squared distance; for the RBF kernel it is equal to 1.
 3. **Assignment Step:** Assign each point to the cluster with the minimum $d(\mathbf{x}_j, C_i)$.
 4. **Repeat** steps 2 and 3 until convergence.
 
