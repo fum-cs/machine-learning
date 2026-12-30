@@ -76,6 +76,9 @@ project:
         - file: "notebooks/Kernel-PCA.ipynb"
           title: "Kernel PCA: Nonlinear Dimensionality Reduction"
           level: 1
+        - file: "notebooks/Kernel-LDA.ipynb"
+          title: "Kernel LDA: Nonlinear Discriminant Analysis"
+          level: 1
         - file: "notebooks/Kernel-Regression.ipynb"
           title: "Kernel Regression: From Linear to Nonlinear Modeling"
           level: 1
@@ -163,6 +166,7 @@ project:
         - file: "notebooks/Feature-Map.ipynb"
         - file: "notebooks/Kernel-Trick.md"
         - file: "notebooks/Kernel-PCA.ipynb"
+        - file: "notebooks/Kernel-LDA.ipynb"
         - file: "notebooks/Kernel-Regression.ipynb"
     - title: Bayesian and Statistical Learning
       children:
