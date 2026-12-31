@@ -55,8 +55,8 @@ project:
       children:
         - file: Feature-Map.ipynb
         - file: Kernel-Trick.md
-        - file: Dual-Representation-and-Representer-Theorem.md
         - file: Kernel-K-means.ipynb
+        - file: Dual-Representation-and-Representer-Theorem.md
         - file: Kernel-Regression.ipynb
         - file: Kernel-PCA.ipynb
         - file: Kernel-LDA.ipynb
