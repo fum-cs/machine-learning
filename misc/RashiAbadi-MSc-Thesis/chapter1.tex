@@ -1,0 +1,2614 @@
+% !TEX TS-program = XeLaTeX
+% !TeX root=main.tex
+\chapter{مقدمه و پیش‌نیاز‌ها}\label{ch:1}
+
+مسئله استخراج شی پیش‌زمینه از یک تصویر به عنوان برش هوشمند تصویر مطرح می‌شود.%عموما در مواجهه با این مسئله فرض  می‌شود هر پیکسل ترکیب محدب  از زمینه و شئ مورد نظر  به صورت زیر است:
+%\begin{equation}
+%I=\alpha F+(1-\alpha)B
+%\end{equation}
+%که 
+%$\alpha$ 
+%در بازه صفر و یک است. 
+ در 
+\cite{Wang2007Image}
+روش‌های مختلف مواجهه با این مسئله در تصویر و ویدیو  مورد بررسی قرار گرفته است،  که مقاله مروری بسیار خوبی در این زمینه می‌باشد.
+
+روش‌های اصلی را می‌توان به دسته‌های زیر تقسیم‌بندی نمود:
+\begin{itemize}
+\item
+روش فرم بسته 
+\LTRfootnote{The closed form solution}
+\item
+روش‌ مبتنی بر یادگیری 
+\LTRfootnote{Learning based digital matting}
+\item
+روش مبتنی بر لاسو(نرم 1)
+\LTRfootnote{$L_1$ matting}
+\item
+روش مبتنی بر معادله پواسن
+\LTRfootnote{Poisson matting}
+\item
+روش مبتنی بر نظریه بیز
+\LTRfootnote{Bayesian matting}
+\item
+روش مبتنی بر قدم زدن تصادفی 
+\LTRfootnote{Random walk matting}
+\end{itemize}
+در این پایان نامه   به بیان  روش مبتنی بر یادگیری ، روش‌ فرم بسته  و روش مبتنی بر لاسو خواهیم ‌پرداخت، که برای فهم آن‌ها دانستن  بعضی از مفاهیم ریاضی  این روش‌ها ضروری است که در ادامه توضیح می‌دهیم.
+\section{تعاریف اولیه}
+کوچک ترین جزء  هر تصویر 
+$pixel$
+است.  پیکسل مخفف 
+\lr{picture element}
+به معنای المان تصویر است.  یک تصویر متشکل   از  تعداد زیادی پیکسل است که در کنار یک‌دیگر قرار  گرفته‌  و  هر کدام از این نقاط  دارای مکان و   مقدار  مشخصی  هستند.
+
+ برای نمایش یک تصویر 
+ $M\times N$
+ از  یک ماتریس
+ که 
+ $M$
+ سطر و 
+ $N$
+ ستون دارد،  استفاده می‌شود.
+ 
+ مقدار هر عنصر نشان‌دهنده‌ی  شدت روشنایی تصویر در آن نقطه است.  هر عنصر می‌تواند مقداری بین  0  و  255  داشته باشد. مقدار صفر نشان‌دهنده‌ی رنگ سیاه و  255  نشان‌دهنده‌ی رنگ سفید می‌باشد.
+ 
+ یک تصویر 
+ \lr{RGB} 
+ متشکل از سه ماتریس است که هر یک  از  آن‌ها مقادیر قرمز
+ \lr{(Red)}
+ و سبز 
+ \lr{(Green)}
+ و  آبی 
+ \lr{(Blue)}
+ تصویر رنگی را نگه می‌دارند. 
+ یک پیکسل زمانی مقدار خاکستری خواهد داشت که مؤلفه‌ها‌ی 
+ $R$,$G$,$B$
+ آن مقدار یکسانی داشته  باشد.
+ 
+معمولا از لغت سطح  خاکستری 
+\LTRfootnote{Gray }
+در ارتباط با
+شدت روشنایی
+\LTRfootnote{Intensity }   
+ تصاویر تک‌رنگ استفاده می‌شود.  تصاویر رنگی از  ترکیب تصاویر تک‌رنگ تشکیل می شوند.  به عنوان مثال سیستم رنگی 
+\lr{RGB}،
+ تصویر رنگی از سه تصویر ( قرمز،  سبز  و  آبی ) تشکیل می‌شود.
+\begin{description}
+\item
+آستانه‌گیری \LTRfootnote{Threshold}
+:
+هنگامی که قرار است از  یک تصویر رنگی تصویر سیاه و سفید ساخته  شود،  برای این کار  باید تک‌‌تک  پیکسل‌ها با مقدار مشخصی مقایسه  شده اگر  بزرگ‌تر از آن مقدار بود به جای آن رنگ سفید و  اگر کوچک‌تر بود به جای آن رنگ سیاه قرار  می‌گیرد.
+\item
+هیستوگرام  تصویر:
+ هیستوگرام در واقع همان نمودار میله‌ای افزونی هر رنگ می‌باشد.
+از هیستوگرام برای آستانه‌گیری
+استفاده  می‌شود.
+\item
+اعتبار‌سنجی متقابل
+\LTRfootnote{Cross validation}:
+در  این نوع اعتبارسنجی داده‌ها به
+$ K$ 
+زیر‌مجموعه  افراز می‌شوند. از این
+$ K$
+زیرمجموعه،  هر بار یکی برای اعتبارسنجی و
+$ K-1$
+‌تای دیگر برای  مدل‌سازی  به ‌کار  می‌روند.  این روال
+ $ K$
+ ‌بار تکرار می‌شود  و  همه داده‌ها دقیقا یک‌بار برای مدل‌سازی  و  یک‌بار برای اعتبارسنجی به کار می‌روند. در نهایت میانگین نتیجه این 
+  $ K$
+   بار اعتبارسنجی به عنوان یک تخمین نهایی برگزیده می‌شود. به‌طور معمول از
+  $ K=10$
+  استفاده می‌شود.
+
+\item
+بیش‌برازش
+\LTRfootnote{Overfitting}:
+به پدیده‌ی نامطلوبی در آمار گفته می‌شود که در آن درجه آزادی مدل  بیش‌تر از درجه آزادی واقعی انتخاب شده و در نتیجه اگر  چه مدل روی داده‌های  استفاده شده  برای یادگیری بسیار خوب نتیجه می‌دهد،  اما بر روی داده جدید دارای خطای زیاد است. 
+منظم‌سازی
+\LTRfootnote{Regularization}
+  از راه‌های مقابله با این پدیده ‌است
+ .
+\end{description}
+%\begin{remark}
+%\begin{equation*}
+%\argmin_xf(x):=\{x\lvert \quad   \forall y \quad f(y) \geq f(x)\}
+%\end{equation*}
+نکته : منظور از 
+$\argmin_xf(x)$
+ پیدا کردن  مقدار 
+$x$
+است به طوری که به ازای آن تابع مینیمم شود.
+به طور مثال
+\begin{equation*}
+\textrm{min} [\ x^2+1]\ = 1
+\end{equation*}
+در حالی که
+\begin{equation*}
+\argmin [\ x^2+1]\ = 0
+\end{equation*}
+می‌باشد.
+\begin{definition}{ترا‌نهاده:}
+فرض کنید 
+$A$
+یک ماتریس 
+$m\times n$
+باشد. ترانهاده 
+\LTRfootnote{Transpose}
+ماتریس 
+$A$
+ با نماد
+$A^T$
+نمایش داده می‌شود، که یک ماتریس 
+$n\times m$
+است که به صورت زیر تعریف می‌شود
+\cite{Hefferon2006Linear}.
+\begin{equation*}
+A=(a_{ij})_{\substack{1\leqslant i \leqslant m \\
+1\leqslant j \leqslant n}} \Longleftrightarrow  A^T=(a_{ji})_{\substack{1\leqslant j \leqslant n \\
+1\leqslant i \leqslant m}} 
+\end{equation*}
+\end{definition}
+\begin{theorem}
+فرض کنید
+\begin{align}
+T:M_{m\times n}&\longrightarrow M_{n\times m}\nonumber\\
+A&\longrightarrow A^T\nonumber
+\end{align}
+باشد، آن‌گاه  روابط زیر برقرار می‌باشند:
+\begin{itemize}
+\item
+$A^{T^T}=A$
+\item
+$(A+B)^T=A^T+B^T$
+\item
+$(AB)^T=B^TA^T$\quad;\textrm{اگر $n=m$ باشد.}
+\item
+$(A^{-1})^T=(A^T)^{-1}$ \quad;\textrm{اگر $A  $معکوس پذیر  و  $n=m$ باشد. }
+\end{itemize}
+\end{theorem}
+\begin{proof}
+\cite{Hefferon2006Linear}.
+\end{proof}
+\begin{definition}
+الف)
+$\norm{.}_1$
+نرم 
+$L_1$
+در 
+$\mathbb{R}^n$ 
+است و  به صورت زیر تعریف  می‌شود:
+\begin{equation*}
+\forall X=(x_1,x_2,...,x_n)\in \mathbb{R}^n ;\qquad
+\norm{X}_1=\sum_{k=1}^{n}\abs{x_k}
+\end{equation*}
+ب)
+$\norm{.}_2$
+نرم 
+$L_2$
+در 
+$\mathbb{R}^n$ 
+است و به صورت زیر تعریف  می‌شود:
+\begin{equation*}
+\forall X=(x_1,x_2,...,x_n)\in \mathbb{R}^n ;\qquad
+\norm{X}_2^2=X^TX=\sum_{k=1}^{n}x_k^2
+\end{equation*}
+\end{definition}
+\begin{definition}
+اگر
+$f:\mathbb{R}^n\longrightarrow \mathbb{R}$
+، تابعی مشتق‌پذیر باشد، آن‌گاه گرادیان تابع را به صورت زیر به‌دست می‌آوریم:
+\begin{equation*}
+\nabla f=(\frac{\partial f}{\partial x_1}
+,\frac{\partial f}{\partial x_2} ,\ldots , \frac{\partial f}{\partial x_n})^T\in \mathbb{R}^{n\times 1}
+\end{equation*}
+و مشتق مرتبه  دوم تابع را با نماد 
+$\nabla^2 f=H$ نمایش داده و از آن با نام هسیان 
+\LTRfootnote{Hessian}
+تابع نام می‌بریم که  به صورت زیر محاسبه می‌شود:
+
+\begin{equation}
+H(x)=\left[\begin{array}{ccccccc}
+f_{11}(x) &  f_{12}(x)&\ldots& f_{1n}(x) \\
+f_{21}(x) &  f_{22}(x)&\ldots& f_{2n}(x) \\
+\vdots&\vdots&\ldots&\vdots\\
+f_{n1}(x) &  f_{n2}(x)&\ldots& f_{nn}(x) \\
+ \end{array}\right]\in \mathbb{R}^{n\times n}
+\end{equation}
+و اگر $f=(f_1,f_2,\ldots,f_m):\mathbb{R}^n\longrightarrow \mathbb{R}^m$ نگاشتی مشتق‌پذیر باشد، آنگاه 
+\begin{equation}
+\nabla f=\frac{\partial (f_1,f_2,\ldots,f_m)}{\partial (x_1,x_2,\ldots,x_n)}=\left[\begin{array}{ccccccc}
+\frac{\partial f_1}{\partial x_1}&  \frac{\partial f_1}{\partial x_2}&\ldots& \frac{\partial f_1}{\partial x_n} \\
+\frac{\partial f_2}{\partial x_1}&  \frac{\partial f_2}{\partial x_2}&\ldots& \frac{\partial f_2}{\partial x_n} \\
+\vdots&\vdots&\ldots&\vdots\\
+\frac{\partial f_m}{\partial x_1}&  \frac{\partial f_m}{\partial x_2}&\ldots& \frac{\partial f_m}{\partial x_n} \\
+ \end{array}\right]\in \mathbb{R}^{m\times n}.
+\end{equation}
+\end{definition}
+\begin{theorem}
+فرض کنید 
+$f,g:\mathbb{R}^n\longrightarrow \mathbb{R}^m$
+دو تابع مشتق‌پذیر  به صورت  
+$f=(f_1,f_2,...,f_m)^T$
+و
+$g=(g_1,g_2,...,g_m)^T$
+باشند، و تابع 
+$h:\mathbb{R}^n\longrightarrow \mathbb{R}$
+به صورت 
+$h(x)=f(x)^Tg(x)$ 
+تعریف شده باشد.  آن‌گاه 
+تابع 
+$h$
+مشتق‌پذیر است و مشتق آن از رابطه‌ی زیر به ‌دست می‌آید:
+\begin{equation*} 
+\nabla h(x)=\nabla f(x)^Tg(x)+\nabla g(x)^T f(x)
+\end{equation*}
+\begin{proof}
+\cite{chong2013introduction}
+\end{proof}
+\end{theorem}
+%\begin{proof}
+%\cite{chong2013introduction}
+%\end{proof}
+\begin{theorem}{قضیه تیلور}:
+فرض کنید
+$f$
+ تابعی باشد که خود و
+ $n$
+  مشتق اولش بر بازه بسته 
+  $[a,b]$
+   پیوسته هستند. علاوه بر این، فرض کنید 
+   $f^{(n+1)}(x)$
+    به ازای هر 
+    $x$
+      در بازه‌ی  باز
+      $(a,b)$
+       وجود داشته باشد. آن‌گاه عددی مانند
+       $\xi$
+        در بازه‌ی  باز
+         $(a,b)$
+         وجود دارد،   به طوری که  رابطه‌ی
+        
+ \begin{equation}
+ f(b)=f(a)+\frac{f'(x)}{1!}(b-a)+\frac{f''(x)}{2!}(b-a)+\ldots+\frac{f^{(n)}(x)}{n!}(b-a)^n+\frac{f^{(n+1)}(\xi)}{(n+1)!}(b-a)^{n+1}
+%\factorial{n}
+ \end{equation}
+  برقرار است.
+\begin{proof}
+\cite{Leithold1981calculus}
+\end{proof}
+\end{theorem}
+\begin{definition}
+مسئله بهینه‌سازی زیر مفروض است: 
+%\begin{equation}
+\begin{align}
+& \textrm{Min}\  f(x)\label{kkt}\\ 
+& \textrm{st.} \nonumber\\ 
+& g(x)\geqslant0 \nonumber
+%\label{kkt}
+\end{align}
+%\end{equation}
+که 
+$f(x)$
+و
+$g(x)$ 
+دو تابع مشتق‌پذیر هستند.  تابع لاگرانژ
+\LTRfootnote{Lagrange}
+  به صورت زیر تعریف می‌شود:
+\begin{equation}
+L(x,\lambda)=f(x)-\lambda g(x) \quad \lambda \geqslant0\label{la}
+\end{equation} 
+جواب مسئله بهینه‌سازی 
+\ref{kkt}
+،  به وسیله بهینه‌سازی تابع لاگرانژ 
+\ref{la}
+نسبت به 
+$x$
+و
+$\lambda$ 
+حاصل می‌شود به  طوری‌که  اولا 
+\begin{equation*}
+\nabla f(x)-\lambda \nabla g(x)=0
+\end{equation*}
+ و  ثانیا شرایط زیر نیز برقرار باشند:
+ \begin{align}
+ g(x) & \geqslant 0 \nonumber\\
+\lambda & \geqslant 0\nonumber\\
+\lambda g(x) &=0\nonumber
+\end{align}
+این شرایط به عنوان شرایط کروش‌کان‌تاکر
+\LTRfootnote{Karush Kuhn Tucker}
+  شناخته  می‌شوند
+\cite{Bishop2006Pattern}
+.
+\end{definition}
+ \begin{definition}{شبه‌معکوس
+\LTRfootnote{Pseudo-inverse}:}
+ فرض می‌کنیم ماتریس 
+ $A\in \mathbb{R}^{m\times n}$
+ باشد. آن‌گاه  ماتریس 
+ $A^{\dag}\in \mathbb{R}^{n\times m}$
+ شبه‌معکوس ماتریس 
+ $A$
+ است، اگر 
+  \begin{equation*}
+  A A^{\dag}A =A 
+ \end{equation*}
+ و ماتریس‌های 
+ $U\in \mathbb{R}^{n\times n}$
+ و
+ $V\in \mathbb{R}^{m\times m}$
+ موجود باشند به طوری‌که 
+ \begin{align}
+ A^{\dag}&=UA^{T}\nonumber\\
+ A^{\dag}&=A^{T}V\nonumber
+  \end{align}
+  برقرار باشند
+  \cite{chong2013introduction}.
+\end{definition}
+%\lr{requirement}
+شرایط لازم 
+$A^{\dag}=UA^{T}=A^{T}V$
+را می‌توان به صورت زیر تعبیر نمود.
+
+هر سطر از ماتریس شبه‌معکوس 
+$A^{\dag}$
+از 
+$A$
+ترکیب خطی از سطر‌ها‌ی 
+$A^{T}$
+است و هر ستون 
+$A^{\dag}$
+ترکیب خطی از ستون‌ها‌ی
+$A^{T}$
+است. 
+\begin{theorem}
+فرض می‌کنیم ماتریس 
+ $A\in \mathbb{R}^{m\times n}$
+ و
+ $m\geqslant n$
+ و
+ $rank(A)=n$ 
+ باشد.  آن‌گاه شبه‌معکوس
+ $A$
+ به صورت
+ \begin{equation*}
+  A^{\dag} =(A^{T} A )^{-1}A^T
+ \end{equation*}
+ حاصل  می‌شود.
+ \begin{proof}
+ اولا
+$ A(A^{T} A )^{-1}A^TA=A$
+است. اگر
+$U=(A^{T} A )^{-1}$
+ و
+ $V=A(A^{T} A )^{-1}(A^{T} A )^{-1}A^T$
+ قرار دهیم، آن‌گاه 
+ $A^{\dag}=UA^{T}=A^{T}V$
+  می‌باشد. در حقیقت 
+ $$A^{\dag}A=I$$
+   می‌باشد
+\cite{chong2013introduction}. 
+\end{proof}
+ \end{theorem}  
+\begin{theorem}
+   اگر  ماتریس 
+   $A\in \mathbb{R}^{m\times n}$
+   و
+  $ m \leqslant n$
+   و
+   $rank(A)=m$
+   باشد، آن‌گاه  شبه‌معکوس 
+   $A$
+   به صورت 
+    \begin{equation*}
+  A^{\dag} =A^T(AA^{T}  )^{-1}
+ \end{equation*}
+   خواهد بود.
+\begin{proof}
+\cite{chong2013introduction}
+\end{proof}
+\end{theorem} 
+\section{ رگرسیون خطی}
+مجموعه‌ی آموزشی
+\LTRfootnote{Training set}
+  داده شده‌ی 
+$S=\{(\mathrm{x}_1,y_1),...,(\mathrm{x}_l,y_l)\}$
+از نقاط 
+$\mathrm{x}_i$
+از
+$X\subseteq \mathbb{R}^n$
+با برچسب‌ها‌ی نظیر‌به‌نظیر
+$y_i$
+در
+$Y\subseteq \mathbb{R}$
+رادر نظر می‌گیریم.  هدف یافتن یک تابع خطی مانند 
+$g(.)$
+به صورت زیر است:
+\begin{equation*}
+g(\mathrm{x})=<\beta,\mathrm{x}>=\beta^T\mathrm{x}=\sum_{i=1}^{n}\beta_ix_i.
+ \end{equation*}
+و ایجاد یک تابع الگو که باید تقریبا معادل صفر باشد: 
+ \begin{equation*}
+f(\mathrm{x},y)=\abs{y-g(\mathrm{x})}=\abs{y-<\beta,\mathrm{x}>}\approx 0.
+ \end{equation*}
+%هدف  یافتن یک تابع خطی باشد 
+%%\cite{bishop2006pattern}
+%\cite{Shawe2004Kernel}.
+% \begin{equation*}
+%g(\mathrm{x})=<\beta,\mathrm{x}>=\beta^T\mathrm{x}=\sum_{i=1}^{n}\beta_ix_i.
+% \end{equation*}
+در واقع  دنبال یافتن 
+$\beta$ 
+یی هستیم که  در روابط فوق صدق کند،
+که بهترین درونیابی مجموعه‌ی آموزشی
+\LTRfootnote{Training set}
+  داده شده‌ی
+$S$ 
+است.
+%$S=\{(\mathrm{x}_1,y_1),...,(\mathrm{x}_l,y_l)\}$
+%از مؤلفه‌ها‌ی
+%$\mathrm{x}_i$
+%از
+%$X\subseteq \mathbb{R}^n$
+%با برچسب‌ها‌ی نظیر‌به‌نظیر
+%$y_i$
+%در
+%$y_i\subseteq \mathbb{R}$
+%است. 
+%$\beta^T$
+%نمایانگر ترانهاده‌ی بردار 
+%$\beta\subseteq \mathbb{R}^n$ 
+%می‌باشد. 
+این به طور طبیعی یکی از ساده‌ترین روابطی است که می‌تواند در مبدا 
+$X\times Y$
+یافت شود، یعنی  یک تابع خطی 
+$g$
+از
+$X$ 
+مقدار نظیر به نظیر
+$Y$ 
+راتنظیم می‌کند.
+% و ایجاد یک تابع الگو که باید تقریبا معادل صفر باشد: 
+% \begin{equation*}
+%f(\mathrm{x},y)=\abs{y-g(\mathrm{x})}=\abs{y-<\beta,\mathrm{x}>}\approx 0.
+% \end{equation*}
+%این عمل همچنین به عنوان درونیابی خطی نیز شناخته می‌شود. 
+از لحاظ هندسی متناظر ساختن به منظور برازش یک ابر صفحه از میان نقاط داده 
+$n$
+-بعدی می‌باشد. 
+که ازنماد‌گذاری 
+$\mathrm{x}=(x_1,x_2,...,x_n)^T$
+برای بردار‌ها‌ی داده 
+$n$ 
+بعدی استفاده می‌‌کنیم
+\cite{Shawe2004Kernel}. 
+شکل 
+\ref{fig:ols}
+یک مثال برای 
+$n=1$
+را نشان می‌دهد. 
+%28
+
+در نمونه دقیق، هنگامی ‌که داده‌ها به صورت 
+$(\mathrm{x},g(\mathrm{x}))$
+تولید شده ‌باشند که 
+$g(\mathrm{x})=<\beta,\mathrm{x}>$
+و دقیقا 
+$l=n$
+نقطه مستقل خطی وجود داشته باشد،  پارامتر 
+$\beta$
+به وسیله حل سیستم معادلات خطی  زیر حاصل می‌شود: 
+ \begin{equation*}
+\mathbf{X}\beta=Y.
+ \end{equation*}
+که از نماد 
+$\mathbf{X}$ 
+برای نمایش ماتریسی که سطر‌های آن بردار‌ها‌ی سطری 
+$\mathrm{x}^T_1$,...,$\mathrm{x}^T_l$
+و
+$Y$
+برای نمایش بردار 
+$(y_1,...,y_l)^T$
+استفاده می‌شود. 
+در واقع داده‌ها بردار‌ها‌ی ستونی‌اند اما در ماتریس 
+$\mathbf{X}$ 
+به عنوان بردار‌ها‌ی سطری ذخیره می‌شوند. 
+
+اگر تعداد نقاط کمتر از بعد باشد، ممکن است چندین 
+$\beta$ 
+وجود داشته باشد که دقیقا داده‌ها را توصیف کند. یک معیار برای انتخاب بین آن‌ها لازم است ، که در این حالات 
+$\beta$  
+با  نرم  کمینه مطلوب است
+\cite{Shawe2004Kernel}. 
+
+
+اگر تعداد نقاط بیشتر از بعد باشد و  در  فرآیند تولید داده‌ها، نویز وجود داشته باشد پس نمی‌توان انتظار داشت الگو دقیق باشد بنابراین معیار‌ی لازم است. در این وضعیت الگویی با کمترین خطا را انتخاب می‌کنیم.
+ 
+به طور کلی اگر داده‌ها همراه با خطا باشد ترکیبی از دو استراتژی به کار گرفته می‌شود: یافتن بردار
+$\beta$ 
+ای با کمترین نرم و کمترین خطا.
+
+در شکل 
+\ref{fig:ols}
+فاصله نشان داده شده با 
+$\xi$ 
+نشان دهنده خطای تابع خطی در مثال آموزشی است،  یعنی   
+
+     $\xi=(y-g(\mathrm{x}))$
+می‌باشد، 
+ \begin{figure}[t]
+\centering 
+\includegraphics[width=.4\linewidth]{images/ols}
+\caption{نمودار پراکندگی }
+\label{fig:ols}
+\end{figure}
+بنابراین 
+ \begin{equation*}
+f((\mathrm{x},y))=\abs{y-g(\mathrm{x})}=\abs{\xi}.
+ \end{equation*}
+می‌باشد. هدف یافتن تابعی است  که  مجموع خطاها روی داده‌های آموزشی کمینه باشد.
+
+مجموع مربعات خطا رایج ترین معیار انتخاب اختلاف بین داده‌ها‌ی آموزشی و تابع موردنظر ($g(.)$) است: 
+ \begin{equation*}
+L(g,S)=L(g,\beta)=\sum_{i=1}^l(y_i-g(\mathrm{x}_i))^2=\sum_{i=1}^l\xi_i^2=\sum_{i=1}^lL((\mathrm{x}_i,y_i),g).
+ \end{equation*}
+  از نماد‌گذاری 
+$L((\mathrm{x}_i,y_i),g)=\xi_i^2$
+برای نمایش مربعات خطا  یا اختلاف 
+$g$ 
+در نمونه 
+$(\mathrm{x}_i,y_i)$
+و  از نماد
+$L(f,S)$ 
+برای نمایش مجموع اختلاف تابع 
+$f$ 
+بر مجموعه‌ی آموزشی 
+$S$ 
+استفاده می‌شود. 
+مسئله یادگیری اکنون به برآورد بردار
+$\beta$
+که کمینه خطا را دارد، تبدیل می‌شود.
+%این یک مسئله 
+%\lr{well-studied}
+%است که در هر نظام واقعی به کار برده می‌شود. 
+این مسئله توسط گاوس
+\LTRfootnote{Gauss}
+  و با عنوان تقریب کمترین مربعات
+\LTRfootnote{Least squares approximation}
+  معرفی شد
+\cite{Shawe2004Kernel}. 
+
+با به کار‌گیری نماد‌گذاری بالا، بردار اختلاف خروجی را می‌توان به صورت زیر نوشت: 
+ \begin{equation*}
+\xi=Y-\mathbf{X} \beta .
+ \end{equation*}
+بنابراین تابع خطا 
+\LTRfootnote{Loss function}
+ به صورت زیر  حاصل می‌شود: 
+\begin{equation}
+L(\beta,s)=\norm{\xi}_2^2=(Y-\mathbf{X} \beta)^T(Y-\mathbf{X} \beta)\label{e2-1}.
+\end{equation}
+%توجه داشته باشید که از 
+%$\mathbf{X}^T$
+%برای نمایش ترانهاده‌ی ماتریس 
+%$\mathbf{X}$
+%استفاده می‌شود. 
+
+مقدار بهینه 
+$\beta$
+به وسیله مشتق‌گیری از تابع خطا  نسبت به پارامتر 
+$\beta$
+ و برابر صفر قرار دادن آن،  تعیین می‌شود: 
+ \begin{equation*}
+ \frac{\partial L(\beta,s)}{\partial \beta}=-2\mathbf{X}^TY+2\mathbf{X}^T\mathbf{X}\beta=0.
+\end {equation*}
+ بنابراین معادلات زیر حاصل می‌شوند که به آن معادلات نرمال 
+ \LTRfootnote{normal equation}
+ می‌گویند. 
+ \begin{equation}
+ \mathbf{X}^T\mathbf{X}\beta=\mathbf{X}^TY.
+ \label{e2-2}
+ \end{equation}
+اگر  
+$\mathbf{X}^T\mathbf{X}$
+معکوس‌‌پذیر
+\LTRfootnote{Invertible}
+  باشد، جواب مسئله کمترین مربعات به صورت زیر حاصل می‌شود: 
+ \begin{equation*}
+\beta=(\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^TY.
+ \end{equation*}
+%بنابراین برای مینیمم کردن مربعات خطا‌ی درونیاب خطی ابتدا نگهداری تعدادی پارامتر به اندازه بعد لازم است در حالی‌که حل یک سیستم معادلات خطی 
+%$n\times n$
+%فرآیندی است که نسبت به 
+%$n$
+%دارای هزینه‌ی درجه‌ی سوم است. 
+%این هزینه به تعداد عملیات اشاره می‌کند. وبه طور کلی نشان می‌دهد دارای پیچیدگی 
+%$O(n^3)$
+%می‌باشد. به این معنا که تعدادعملیات 
+%$t(n)$
+%مورد نیاز باید توسط رابطه‌ی زیر محدود شود: 
+%$$t(n)\leqslant cn^3$$
+%برای بعضی ثابت‌ها‌ی 
+%$c$. 
+
+پیش‌بینی خروجی برای نقاط داده‌ی جدید می‌تواند با به کار‌گیری تابع پیش‌بینی  محاسبه  شود: 
+$$g(\mathrm{x})=<\beta,\mathrm{x}>$$
+\begin{remark}[نمایش دوگان
+\LTRfootnote{Dual representation}
+]
+اگر معکوس
+%\LTRfootnote{Invers} 
+$\mathbf{X}^T\mathbf{X}$
+موجود باشد می‌توان 
+$\beta$
+را به روش زیر نیز بیان کرد:
+ \begin{equation*}
+\beta=(\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^TY=\mathbf{X}^T\mathbf{X}(\mathbf{X}^T\mathbf{X})^{-2}\mathbf{X}^TY=\mathbf{X}^T\alpha=<\mathbf{X},\alpha>
+ \end{equation*}
+%که یک ترکیب خطی
+%\LTRfootnote{Linear combination}
+%  از نقاط  آموزشی  ایجاد می‌کند:
+% \begin{equation*}
+%\beta=\sum_{i=1}^{l}\alpha_i\mathrm{x}_i.
+% \end{equation*}
+  که در آن 
+   \begin{equation*}
+   \alpha=\mathbf{X}(\mathbf{X}^T\mathbf{X})^{-2}\mathbf{X}^TY.
+    \end{equation*}
+    می‌باشد
+\cite{Shawe2004Kernel}.
+\end{remark}
+\begin{remark}[شبه معکوس
+]\label{r2-4}
+اگر 
+$\mathbf{X}^T\mathbf{X}$
+منفرد
+\LTRfootnote{Singular}
+(معکوس‌نا‌پذیر) باشد، در این حالت برای یافتن جواب معادله 
+\eqref{e2-2} 
+از شبه‌معکوس استفاده می‌کنیم.
+% شبه معکوس را می‌توان به کار برد، که 
+%$\beta$ 
+%ای با کمترین نرم را که در معادله 
+%\eqref{e2-2} 
+%صدق ‌کند، پیدا می‌کند.% به صورت دیگر می‌توان با یک ضریب وزنی تاثیر تابع خطا ونرم 
+%$\beta$ 
+%را متفاوت در نظر گرفت.
+%این روش به عنوان ریج رگرسیون
+%\LTRfootnote{Ridge regression}
+ % شناخته می‌شود که در زیر توضیح داده می‌شود. 
+\end{remark}
+%به عنوان اشاره ای بر تذکر
+%\ref{r2-4}، 
+\begin{definition}
+دستگاه معادلات خطی زیر را در نظر می‌گیریم:
+\begin{equation*}
+A_{n\times n}x_{n \times 1}=b_{n\times 1}
+\end{equation*}
+با فرض اینکه $A$ غیر‌منفرد باشد، خواهیم داشت:
+\begin{equation*}
+x=A^{-1}b
+\end{equation*}
+حال اگر 
+$b$
+شامل نویز یا خطا‌ی محاسباتی ناشی از گرد کردن مانند 
+$\Delta b$
+باشد، در این صورت این خطا به صورت زیر در پاسخ ظاهر خواهد شد:
+\begin{equation*}
+x+\Delta x=A^{-1}(b+\Delta b)
+\end{equation*}
+لذا می‌توان نوشت:
+\begin{equation*}
+\Delta x=A^{-1}\Delta b
+\end{equation*}
+با توجه به خواص نرم ماتریس‌ها نتیجه می‌شود:
+\begin{equation*}
+\norm{\Delta x}_2\leq \norm{A^{-1}}_2\norm{\Delta b}_2.
+\end{equation*}
+از عبارت اخیر می‌توان تعبیر کرد که، اگر
+$\norm{A^{-1}}_2$
+مقدار کوچکی باشد، برای تغییرات کم در 
+$b$
+یعنی
+ $\norm{\Delta b}_2$ کوچک، مقدار 
+$\norm{\Delta x}_2$
+کم خواهد بود. ولی  برای $\norm{A^{-1}}_2$ های بزرگ، مقدار  
+$\norm{\Delta x}_2$
+بزرگ است، حتی اگر 
+$\norm{\Delta b}_2$
+مقدار  کوچکی باشد.
+
+لذا برای تشخیص بد حالت بودن یک دستگاه معادلات، پارامتری به نام عدد حالت تعریف می‌گردد:
+\begin{equation*}
+\kappa=\norm{A}_2\norm{A^{-1}}_2  \quad \kappa \geq1
+\end{equation*}
+اگر عدد حالت کوچک باشد، بیان کننده آن است که ماتریس 
+$A$
+و دستگاه معادلات حاصل خوش‌حالت (خوش وضع)
+\LTRfootnote{Well-conditioned}
+است و اگر عدد حالت مقدار خیلی بزرگی باشد، بیان‌گر آن است که ماتریس نزدیک به منفرد شدن است، لذا آن ماتریس را بد حالت (بد وضع) 
+\LTRfootnote{Ill-conditioned}
+نامیده و خطای محاسباتی در معکوس کردن ماتریس 
+$A$
+زیاد است
+\cite{cheni1388adady}.
+%\cite{صدیق زاده}
+\end{definition}
+\begin{definition}
+مسائل بدطرح:در اوايل قرن پيش، هادامارد
+\LTRfootnote{Hadamard}
+  اولين کسی بود که بحث دستگاه‌های معادلات خوش‌ طرح
+\LTRfootnote{Well-posed}
+  و بد طرح 
+\LTRfootnote{Ill-posed}
+    را مطرح نمود.  ايشان دستگاه‌ معادلاتی  را که در آن‌ها سه شرط  وجود، يکتايی و پايداری جواب تأمين باشند، را مسائل خوش طرح  و مسائلی که در آن‌ها يکی از سه شرط نقض گرديده باشد، را مسائل بد طرح نام‌گذاری کردند.
+
+در بسیاری از عملیات جبر‌خطی، لازم است یک تقریب مناسب مانند 
+$\hat{x}$
+از بردار 
+$x\in {\mathbf{R^n}}$
+به دست آورده به طوری که در معادله‌ی تقریبی 
+$Ax\approx b$
+صدق کند با این وجود که 
+$A\in{\mathbf{R^{m \times n}}}$
+منفرد بوده یا مسئله بد-وضع باشد.
+در این وضعیت  بردار 
+$\tilde{x}=A^{-1}b$
+(
+یا در نمونه‌ها‌ی رتبه کامل فرامعین 
+$A^{\dag}b$
+با شبه‌معکوس 
+       $A^{\dag}=(A^TA)^{-1}A^T$
+)
+معمولا یک تقریب  نا‌معتبر برای 
+$x$
+است. علاوه بر این حتی زمانی ‌که بردار 
+$\hat{x}$
+یک تقریب قابل قبول برای بردار 
+$x$
+با 
+$Ax=b$
+باشد، خطا‌ی برآورد به صورت زیر است\cite{Neumaier1998solvingill-conditioned}:
+$$\norm{x-\hat{x}}\leqslant \norm{A^{-1}} \norm{A\hat{x}-b}$$ 
+و در حالت فرامعین نیز خطا به صورت زیر خواهد بود\cite{Neumaier1998solvingill-conditioned}:
+$$\norm{x-\hat{x}}\leqslant \norm{A^{\dag}} \norm{A\hat{x}-b}$$
+%\cite{Neumaier1998solvingill-conditioned}.
+
+ حالت‌ها‌یی وجود دارد که برازش دقیق داده‌ها ممکن نیست یا  حتی داده‌ها برای به دست آوردن ماتریس 
+$\mathbf{X}^T\mathbf{X}$
+که معکوس‌پذیر باشد، کافی نیستند یا ممکن است خطایی در داده‌ها باشد که تلاش برای رسیدن به خروجی بی‌فایده باشد. %مسائلی که دارای این‌گونه مشکلات است به عنوان مسائل بد وضع 
+%\LTRfootnote{Ill-conditioned}
+%شناخته می‌شوند زیرا اطلاعات موجود برای مشخص کردن جواب کافی نیست. 
+
+در مسائل بد-طرح بعضی پارامتر‌ها با روش کمترین مربعات به خوبی تعیین نمی‌شوند.به ویژه زمانی که تعداد پارامتر‌ها بیشتر از کمیت‌ها‌ی معلوم باشد، بنابراین در این وضعیت روش کمترین مربعات استاندارد کار‌آمد نیست،  در این حالت‌ها روشی  که غالبا به کار گرفته می‌شود منظم‌سازی (پایدار‌سازی )
+%\LTRfootnote{Regularisation}
+است. 
+روش منظم‌سازی برای به دست آوردن برآورد معنا‌داری از جواب برای مسائل بد-طرح به کار گرفته می‌شود
+\cite{Neumaier1998solvingill-conditioned}.
+\end{definition}
+
+%\lr{ perhaps the simplest regulariser is to favore function that have small norms. for the case of least squares regression,this gives the well-known optimisation criterion og ridge regression}
+%صفحهییی 31
+
+منظم‌سازی در ریاضیات، آمار و به ‌ویژه در شاخه‌ها‌یی از یاد‌گیری ماشین و  مسائل معکوس برای فرآیند به ‌کارگیری  اطلاعات اضافی به منظور حل مسائل بد-طرح
+%\LTRfootnote{Ill-posed}
+  یا به منظور جلوگیری از بیش‌برازش
+  %\LTRfootnote{Overfitting}
+  ، مطرح می‌شود.
+
+روش منظم‌سازی تیخونوف به افتخار آندری تیخونوف
+\LTRfootnote{Andrey Tikhonov}
+  نام‌گذاری‌ شده است و یک روش رایج به کار‌گیری منظم‌سازی برای مسائل بد-طرح است.  این روش همچنین با نام‌ها‌ی رگرسیون  ریج 
+\LTRfootnote{Ridge regression}
+  و تیخونوف-میلر یا روش معکوس خطی مقید نیز عنوان می‌شود.
+\subsection{ رگرسیون ریج}
+رگرسیون  ریج متناظر با حل مسئله بهینه‌سازی زیر است
+\cite{Shawe2004Kernel}: ( می‌توان با یک ضریب وزنی تاثیر تابع خطا ونرم 
+$\beta$ 
+را متفاوت در نظر گرفت.)
+\begin{equation}
+\argmin_\beta L_\lambda(\beta)= \lambda\norm{\beta}^2+\sum_{i=1}^l(y_i-g(\mathrm{x}_i))^2 
+\label{e2-3-1}
+\end{equation} 
+یا 
+\begin{equation}
+\argmin_\beta L_\lambda(\beta)=\lambda\norm{\beta}^2+\norm{Y-\mathbf{X}\beta}_2^2
+\label{e2-3}
+\end{equation} 
+%که در آن
+%$\mathbf{X}$ 
+%برای نمایش ماتریسی که سطر‌های آن بردار‌ها‌ی سطری 
+%$\mathrm{x}^T_1$,...,$\mathrm{x}^T_l$
+%و
+%$Y$
+%برای نمایش بردار 
+%$(y_1,...,y_l)^T$
+%استفاده می‌شود و
+$\lambda$ 
+یک عدد مثبت است  که میزان اهمیت  
+\LTRfootnote{trade off} 
+بین نرم و  تابع خطا  را مشخص می‌کند و  بنابراین درجه‌ی منظم‌سازی را  نیز کنترل می‌کند. 
+
+لذا مسئله یادگیری به حل یک مسئله بهینه سازی در 
+$\mathbb{R}^n$
+تبدیل می‌شود.
+
+برای حل مسئله بهینه‌سازی 
+\ref{e2-3}
+دو روش وجود دارد : روش اول برآوردی از $\beta$ را براساس نمایش اصلی رگرسیون  ریج و روش دوم برآوردی از $\beta$ را مبتنی بر نمایش دوگان ارائه می‌دهد، که در قسمت بعد این دو روش   را توضیح خواهیم داد.
+\subsubsection{نمایش اصلی رگرسیون ریج }
+به صورتی مشابه با روش بدست آوردن
+$\beta$
+در رگرسیون  خطی
+%(رابطه 
+%\eqref{e2-1})
+ با مشتق‌گیری از تابع  هدف 
+\eqref{e2-3}
+نسبت به پارامتر 
+$\beta$
+و برابر صفر قرار دادن آن داریم\cite{Shawe2004Kernel}:
+ \begin{equation*}
+ \frac{\partial L_{\lambda }(\beta)}{\partial \beta}=2\lambda \beta -2\mathbf{X}^TY+2\mathbf{X}^T\mathbf{X}\beta=0.
+\end {equation*}
+ \begin{equation}
+ \mathbf{X}^T\mathbf{X}\beta+\lambda \beta= (\mathbf{X}^T\mathbf{X}+\lambda I_n)\beta=\mathbf{X}^TY
+ \label{e2-4}
+ \end{equation}
+ که 
+ $I_n$ 
+ ماتریس همانی 
+ $n\times n$
+ است. در این حالت ماتریس 
+ $(\mathbf{X}^T\mathbf{X}+\lambda I_n)$
+معکوس پذیر است اگر 
+$\lambda>0$ 
+باشد، بنابراین جواب به صورت زیر حاصل می‌شود:
+ \begin{equation}
+  \beta= (\mathbf{X}^T\mathbf{X}+\lambda I_n)^{-1}\mathbf{X}^TY
+ \label{e2-5}
+ \end{equation}
+ درنتیجه تابع  پیش‌بینی
+ \LTRfootnote{Prediction function}
+   به صورت زیر است: 
+ $$g(\mathrm{x})=<\beta,\mathrm{x}>=\beta^T\mathrm{x}=Y^T\mathbf{X}(\mathbf{X}^T\mathbf{X}+\lambda I_n)^{-1}\mathrm{x}$$
+\subsubsection{نمایش دوگان رگرسیون ریج }
+  مجددا رابطه 
+\eqref{e2-4} 
+را در نظر می‌گیریم:
+ \begin{equation}
+ \mathbf{X}^T\mathbf{X}\beta+\lambda \beta= (\mathbf{X}^T\mathbf{X}+\lambda I_n)\beta=\mathbf{X}^TY
+\nonumber
+ \end{equation}
+
+با بازنویسی آن بر حسب 
+$\beta$
+داریم:
+$$\beta=\lambda ^{-1}\mathbf{X}^T(Y-\mathbf{X}\beta)$$
+
+که اگر $\alpha$ را به صورت زیر  در نظر بگیریم:
+$$\alpha=\lambda ^{-1}(Y-\mathbf{X}\beta)$$ .
+
+خواهیم داشت:
+$$\beta = \mathbf{X}^T\alpha$$
+%$$\beta=\sum _{i=1} ^{l}\alpha_i\mathrm{x}_i$$
+
+ در ادامه خواهیم دید که می‌توان $g(x)$ را بر حسب ضرب داخلی $x$ و دادگان آموزشی به دست آورد:
+\begin{align}
+&\alpha=\lambda ^{-1}(Y-\mathbf{X}\beta)\nonumber\\
+&\Rightarrow \lambda\alpha=(Y-\mathbf{X}\mathbf{X}^T\alpha)\nonumber\\
+&\Rightarrow (\mathbf{X}\mathbf{X}^T+\lambda I_l)\alpha=Y\nonumber\\
+&\Rightarrow \alpha=(G+\lambda I_l)^{-1}Y \label{e2-6}
+\end{align}
+که 
+$G=\mathbf{X}\mathbf{X}^T$ 
+یا به صورت مؤلفه‌ای 
+$G_{ij}=<\mathrm{x}_i,\mathrm{x}_j> $ 
+است.
+
+ بنابراین در نمایش دوگان 
+ \begin{equation}
+ \beta=\mathbf{X}^T(G+\lambda I_l)^{-1}Y\label{duall}
+\end{equation}
+است، 
+ با فرض این که 
+$k_i=<\mathrm{x}_i,\mathrm{x}>$ 
+باشد در نتیجه تابع پیش‌بینی به صورت زیر حاصل می‌شود: 
+\begin{align}
+g(\mathrm{x})=<\beta,\mathrm{x}>=<\sum _{i=1} ^{l}\alpha_i\mathrm{x}_i,\mathrm{x}_i>=\sum _{i=1} ^{l}\alpha_i<\mathrm{x}_i,\mathrm{x}>\qquad\nonumber\\
+=\sum _{i=1} ^{l}\alpha_ik_i=<\alpha,K>=\alpha^TK=Y^T(G+\lambda I_l)^{-1}K\nonumber
+\end{align} 
+بنابراین دو   روش متمایز  برای حل مسئله بهینه سازی  رگرسیون  ریج از معادله 
+\eqref{e2-3} 
+ارائه شد.   در روش اول معادله 
+\eqref{e2-5} 
+بردار وزن را محاسبه می‌کند و  به عنوان جواب اصلی شناخته می‌شود. در حالی ‌که معادله 
+\eqref{duall}
+جواب را به صورت ترکیب خطی از داده‌ها‌ی   آموزشی ارائه می‌دهد و   به عنوان جواب دوگان شناخته می‌شود.  پارامتر‌
+$\alpha$، 
+به عنوان متغیر دوگان معرفی شد. 
+
+نتیجه‌ی واضح از  راه‌حل دوگان رابطه‌ی
+\eqref{duall} 
+آن است که  مثال‌ها‌ی آموزشی توسط حاصل‌ضرب داخلی بین جفت نقاط آموزشی در ماتریس 
+$G=\mathbf{X}\mathbf{X}^T$
+مورد استفاده قرار می‌گیرد. 
+
+%مشابها اطلاعات مورد نیاز برای مثال جدید 
+%$\mathrm{x}$
+%توسط تابع پیش ‌بینی و فقط با حاصل‌ضرب داخلی بین نقاط آموزشی و مثال جدید 
+%$\mathrm{x}$
+%فراهم می‌شود. 
+
+ماتریس
+$G$ 
+به عنوان  ماتریس  گرام
+\LTRfootnote{Gram matrix}
+  معرفی می‌شود.  ماتریس  گرام و  ماتریس 
+$(G+\lambda I_l)$ 
+با بعد
+$l\times l$ 
+می‌باشند.  اگر بعد فضا‌ی ویژگی 
+ ($n$)
+ بزرگ‌تر از
+ تعداد نمونه‌ها‌ی آموزشی 
+  ($l$)
+باشد، برای حل معادله 
+\eqref{duall} 
+از معادله اصلی 
+\eqref{e2-5} 
+که شامل ماتریس 
+$(\mathbf{X}^T\mathbf{X}+\lambda I_n)$ 
+از بعد 
+$n\times n$ 
+است، کار‌آمد‌تر است. 
+
+\section{نگاشت غیرخطی}
+روش  رگرسیون   ریج که در قسمت قبل مطرح شد، مسئله‌ی مشخص کردن یک رابطه‌ی خطی بین یک متغیر انتخابی و سایر ویژگی‌ها است، که فرض می‌شود چنین رابطه‌ای عملی باشد. 
+%در نتیجه تابع پیش‌بینی می‌تواند به منظور تخمین مقدار متغیر انتخابی مفروض براساس سایر ویژگی‌ها، به کار گرفته شود.
+با این‌حال در بسیاری از موارد، روابط مشاهده شده  غیر‌خطی هستند لذا متغیر انتخاب شده فقط براساس تابعی غیر‌خطی از سایر ویژگی‌ها می‌تواند به دقت  برآورد شود
+\cite{Shawe2004Kernel}. 
+
+استراتژی کلی این است سایر ویژگی‌ها از داده‌ها را به یک فضای ویژگی جدید تصویر می‌کنند به طوری‌که رابطه‌ی تعیین شده، بتواند به صورت خطی ارائه شود. بنابراین الگوریتم  رگرسیون ریج توصیف شده در قبل قادر به کشف و آشکار‌سازی آن‌ها خواهد بود.
+
+نگاشت زیر را در نظر بگیرید: 
+%$$\phi:\mathrm{x}\in \mathbf{R}^n\longmapsto \phi(\mathrm{x})\in F \subseteq \mathbf{R}^N $$
+\begin{align}
+\phi:\mathbf{R}^n&\longrightarrow F \subseteq \mathbf{R}^N \nonumber\\
+\mathrm{x}&\longmapsto \phi(\mathrm{x})\nonumber
+\end{align}
+انتخاب نگاشت 
+$\phi$ 
+به منظور تبدیل یک رابطه‌ی غیر‌خطی به یک رابطه‌ی خطی است. این نگاشت انتظار ما از رابطه‌ی 
+$y=g(\mathrm{x})$
+که باید  تعیین شود را نشان می‌دهد.  نتیجه نگاشت
+$\phi$ 
+تبدیل مجموعه‌ داده‌ها‌ی 
+$s$
+به صورت 
+$ \hat{S}=\{(\phi(\mathrm{x}_1),y_1),..., (\phi(\mathrm{x}_l),y_l)\}$
+است.
+
+حال مانند قبل هدف یافتن رابطه‌ای به فرم زیر است:
+$$f((\mathrm{x},y))=\abs{y-g(\mathrm{x})}=\abs{y-<\beta,\phi(\mathrm{x})>}=\abs{\xi}$$
+اگرچه روش اصلی می‌تواند به کار گرفته شود اما مشکلی که به وجود خواهد آمد این است: اگر 
+$N$
+خیلی بزرگ باشد؛ پیدا کردن جواب یک سیستم  
+$N\times N$
+از معادلات  هزینه‌بر است. از طرفی دیگر اگر جواب دوگان در نظر گرفته شود؛  نشان داده شد که همه اطلاعات مورد نیاز الگوریتم، حاصل‌ضرب داخلی بین نقاط داده 
+$<\phi(\mathrm{x}),\phi(z)>$
+در فضای ویژگی
+$F$
+است. 
+به ویژه تابع پیش‌بینی 
+$g(\mathrm{x})=Y^T(G+\lambda I_l)^{-1}K$ 
+شامل ماتریس گرام 
+$G=\mathbf{X}\mathbf{X}^T$
+با درایه‌های 
+\begin{equation}
+G_{ij}=<\phi(\mathrm{x}_i),\phi(\mathrm{x}_j)>
+\label{e2-7}
+\end{equation}
+است. که سطر‌ها‌ی 
+$\mathbf{X}$
+ بردار‌ها‌ی ویژگی
+$\phi(\mathrm{x}_1)^T,...,\phi(\mathrm{x}_l)^T$
+می‌باشد.
+بردار
+$K$
+شامل مقادیر
+\begin{equation}
+k_i=<\phi(\mathrm{x}_i),\phi(\mathrm{x})>
+\label{e2-8}
+\end{equation}
+است. 
+
+ گاهی اوقات حاصل‌ضرب داخلی می‌تواند به طور مؤثرتری  به عنوان  یک  تابع مستقیم از ویژگی‌ها‌ی ورودی، بدون محاسبه صریح نگاشت 
+$\phi$
+محاسبه  شود.
+تابعی که این محاسبات مستقیم را انجام می‌دهد به عنوان تابع کرنل معرفی می‌شود.
+
+\begin{definition}[تابع کرنل
+\LTRfootnote{Kernel function}
+  ]
+$\kappa$ یک تابع کرنل است که برای همه‌ی 
+$\mathrm{x},z\in{X}$ 
+رابطه‌ی زیر برقرار باشد:
+$$\kappa(\mathrm{x},z)=<\phi(\mathrm{x}),\phi(z)>$$ 
+%که 
+%$\phi$
+%یک نگاشت به صورت زیر است:
+%$$\phi:\mathrm{x}\longmapsto \phi(\mathrm{x})\in F$$
+\end{definition}
+\begin{example}
+فضای دو بعدی ورودی  
+$\mathrm{x}\subseteq \mathbb{R}^2$
+را با نگاشت ویژگی زیر در نظر می‌گیریم:
+$$\phi:\mathrm{x}\longmapsto \phi(\mathrm{x})=(x_1^2,x_2^2,\sqrt{2}x_1x_2)\in F=\mathbf{R}^3.$$
+فضای فرضی  تابع خطی 
+$F$
+ به صورت زیر خواهد بود:
+$$g(\mathrm{x})=\omega_{11}x_1^2+\omega_{22}x_2^2+\omega_{12}\sqrt{2}x_1x_2$$
+نگاشت ویژگی، داده‌ها را از فضای دو‌بعدی به فضای سه‌بعدی به‌گونه‌ای  نگاشت می‌کند که روابط خطی در فضای ویژگی متناظر با روابط درجه‌ی دو در فضای ورودی هستند.  ترکیب نگاشت طرح با حاصل‌ضرب داخلی در فضای طرح می‌تواند به صورت زیر محاسبه شود:
+\begin{align}
+<\phi(\mathrm{x}),\phi(z)> &=<(x_1^2,x_2^2,\sqrt{2}x_1x_2),(z_1^2,z_2^2,\sqrt{2}z_1z_2)>
+\nonumber\\
+&=x_1^2z_1^2+x_2^2z_2^2+2x_1x_2z_1z_2
+\nonumber\\
+&=(x_1z_1+x_2z_2)^2=<\mathrm{x},z>^2.\nonumber
+\end{align}
+بنابراین تابع 
+$$\kappa(\mathrm{x},z)=<\mathrm{x},z>^2$$ 
+یک تابع کرنل با فضای ویژگی
+$F$
+است.  این به این معنا است که می‌توان حاصل‌ضرب داخلی بین تصویر دو نقطه در فضا‌ی ویژگی را بدون محاسبه صریح مختصات آن‌ها، محاسبه کرد.
+\end{example}
+
+
+%\section{مقدمه}
+%\section{آموزشی بر\lr{LASSO}والگوریتم \lr{shooting}}
+\section{روش لاسو }
+حداقل انقباض مطلق و انتخاب عملگر (\lr{Lasso})
+\LTRfootnote{Least Absolute Shrinkage and Selection Operator (LASSO)}
+که به اختصار از  آن با نام  لاسو یاد می‌کنیم، 
+%لاسو 
+%\LTRfootnote{Least Absolute Shrinkage and Selection Operator (LASSO)}
+یک روش منظم‌سازی مشابه  رگرسیون  ریج است،  با این تفاوت که جریمه 
+$L_2$
+در رگرسیون ریج  یعنی 
+$\sum_1^n \beta_j^2$
+با مقدار جریمه 
+$L_1$
+یعنی 
+$\sum_1^n \abs{\beta_j}$
+جایگزین شده است. 
+فرض کنید ماتریس  
+$X$
+که سطر‌ها‌ی آن بردار‌ها‌یی با اندازه $n$ هستند، داده شده باشد.  هدف پیش‌بینی بردار پاسخ 
+$y$ 
+با اندازه
+$l\times1$ 
+با یک مدل خطی می‌باشد
+\cite{Pendse2011Atutorial}
+.
+روش لاسو 
+مسئله بهینه‌سازی منظم زیر را حل می‌کند\cite{Pendse2011Atutorial}:
+\begin{equation}
+\argmin_\beta h(\beta)=\frac{1}{2}\norm{y-X\beta}_2^2+\lambda\norm{\beta}_1  \quad   \lambda\geqslant0
+\label{o4-1}
+\end{equation}
+همان‌گونه که ذکر شد 
+$X$
+ماتریس
+$l\times n$ 
+و
+$y$ 
+بردار 
+$l\times1$
+می‌باشد که فرض می‌شود 
+$l>n$
+باشد.
+$\beta$
+بردار
+$n\times1$
+است که باید تعیین شود.
+
+%جمله جریمه در 
+% \eqref{o4-1}
+% ،نرم-1 یا به طور ساده مجموع قدر‌مطلق مؤلفه‌های 
+% $\beta$ 
+% است. 
+ 
+   رگرسیون ریج و لاسو را نیز می‌توان به فرم مسئله بهینه‌سازی مقید زیر نیز تعریف نمود
+  \cite{hastie2008TheElements}
+  :
+ % \begin{align}
+%&\hat{\beta}_{ridge} =\arg\min_{\beta} \norm{y-X\beta}_2^2\nonumber\\ 
+%& \textrm{st.} \nonumber\\ 
+%& \norm{\beta}_2^2\leq t  \nonumber
+%\label{kkt}
+%\end{align}
+%و
+% \begin{align}
+%&\hat{\beta}_{lasso} =\arg\min_{\beta} \norm{y-X\beta}_2^2\nonumber\\ 
+%& \textrm{st.} \nonumber\\ 
+%& \norm{\beta}_1\leq t  \nonumber
+%\label{kkt}
+%\end{align}
+$$\hat{\beta}_{ridge} =\arg\min_{\beta} \norm{y-X\beta}_2^2\qquad \textrm{st.} \qquad \norm{\beta}_2^2\leq t $$
+و
+
+
+$$\hat{\beta}_{lasso} =\arg\min_{\beta} \norm{y-X\beta}_2^2\qquad\textrm{st.} \qquad\norm{\beta}_1\leq t$$
+که 
+$t$
+پارامتر میزان‌ساز
+\LTRfootnote{Tuning parameter}
+(مشابه $\lambda$  )است. برای هر $\lambda$  و جواب متناظر با آن در شیوه نمایش قبل(فرم جریمه گذاری شده )، یک مقدار $t$ وجود دارد به طوری که فرم مقید فوق نیز همان جواب را داشته باشد.
+
+ در شکل  \ref{fig:lasso} تصویر سمت راست  رگرسیون ریج و  تصویر سمت چپ لاسو را نمایش می‌دهند
+  \cite{hastie2008TheElements}
+ . منحنی‌ها بیان‌‌گر خطا و  ناحیه‌های  خاکستری رنگ نمایان‌گر  نواحی 
+ $\abs{\beta_1}+\abs{\beta_2}\leq t$
+ و
+ $\beta_1^2+\beta_2^2 \leq t$
+ که به ترتیب متناظر با قیود لاسو و   رگرسیون ریج  هستند، می‌باشد.
+ همان‌طور که از شکل 
+ \ref{fig:lasso}
+ نتیجه می‌شود، 
+ این  جریمه باعث تنک شدن
+ \LTRfootnote{Sparsity}
+   مؤلفه ها‌ی بردار جواب $\beta$ و  به طور خود‌کار منجر به انتخاب بعضی ویژگی‌ها می‌شود. به علاوه، جمله‌ی جریمه بردار جواب  $\beta$ را منظم می‌کند و بنا‌بر‌این از بیش برازش جلو‌گیری می‌کند.
+ 
+%\includegraphics[width=0.5\linewidth]{images/closed/lassorig}
+ \begin{figure}[h]
+ \centering 
+ %\subfigure[تصویر اصلی]{ \label{fig:closed:asli}
+ \includegraphics[width=0.9\linewidth]{images/closed/lassorig}
+ %\hspace{2mm}
+ \caption{  نمایش  رگرسیون  ریج  و لاسو
+ }
+ \label{fig:lasso}
+ \end{figure}
+ 
+ \subsection{ مقدمات لاسو } 
+ در این قسمت  تعاریف و  روابط بین مفاهیم  تحدب، نیمه معین مثبت و  مینیمم محلی و سراسری بیان می‌شوند، که برای فهم  لاسو ضروری  می‌باشد
+ \cite{Pendse2011Atutorial}. 
+ \begin{definition}
+ تحدب
+   \LTRfootnote{Convexity}
+ : مجموعه‌ی$ D$ محدب
+  \LTRfootnote{Convex}
+   است اگر 
+ \begin{equation*}
+ \forall x_1,x_2 \in D \quad \forall\alpha \in (0,1) :
+ \qquad x=\alpha x_1+(1-\alpha)x_2 \in D
+ \end{equation*}
+ تابع 
+ $f(x)$ 
+ محدب است اگر اولا دامنه آن محدب باشد و ثانیا 
+ \begin{equation*}
+ f(x)=f(\alpha x_1+(1-\alpha)x_2)\leqslant \alpha f(x_1)+(1-\alpha)f(x_2)
+ \end{equation*} 
+ باشد. 
+ \end{definition}
+ \begin{definition}
+ نیمه‌معین مثبت
+ :
+ ماتریس 
+$H$
+با ابعاد 
+ $n\times n$
+  را نیمه‌معین‌مثبت 
+  (\lr{PSD})
+    \LTRfootnote{Positive Semi Definite (PSD)}
+     گویند اگر برای هر بردار 
+  $z$،
+  با اندازه 
+    $n\times 1$
+ رابطه‌ی 
+  $z^THz\geqslant 0$
+  برقرار با‌شد. 
+\end{definition}
+\begin{theorem}[نیمه معین مثبت بودن ماتریس هسیان تابع 
+$f(.)$ 
+محدب بودن آن را نتیجه می‌دهد%\lr{PSD Hessian implies Convexity.}
+]\label{p5-3}
+فرض کنید 
+$x$
+یک بردار 
+ $n\times 1$
+ و
+ $f(x)$
+ یک تابع اسکالر از
+ $n$
+ متغیر با مشتقات مرتبه دوم پیوسته با دامنه‌ی محدب 
+ $D$ 
+ باشد. اگر ماتریس هسیان 
+ ($\nabla^2f(x)$)
+ برای هر 
+ $x \in D$ نیمه‌معین‌مثبت باشد، آنگاه 
+ $f$
+ محدب است. 
+\end{theorem}
+\begin{proof}
+با توجه به قضیه تیلور
+ \LTRfootnote{Taylors theorem}
+  برای هر 
+ $x,x+h \in D$ 
+و
+$\theta \in (0,1)$
+ می‌توان نوشت: 
+ \begin{equation}
+ f(x+h)=f(x)+\nabla f(x)^Th+\frac{1}{2}h^T\nabla^2f(x+\theta h)h
+ \label{5-1}
+ \end{equation}
+
+بنا به فرض 
+$\nabla^2f(x+\theta h)$ 
+نیمه معین مثبت است و لذا
+\[ h^T\nabla^2f(x+\theta h)h \geqslant 0 \]
+
+
+بنا‌بر‌این برای هر 
+ $x,x+h \in D$ 
+ می‌توان نوشت: 
+ \begin{equation}
+ f(x+h)\geqslant f(x)+\nabla f(x)^Th
+ \label{5-2}
+ \end{equation}
+ $x+h=y$ 
+ قرار می‌دهیم و معادله بالا را به صورت زیر می‌نویسیم: 
+ \begin{equation}
+  f(y)\geqslant f(x)+\nabla f(x)^T(y-x) \quad \forall x,y\in D
+  \label{5-3}
+  \end{equation}
+  حال 
+  $x_1$
+  و
+  $x_2$
+  را  دو  نقطه دلخواه در 
+$D$
+  و
+$\alpha \in (0,1)$ 
+  را یک اسکالر در نظر می‌گیریم،  با توجه به محدب بودن $D$، 
+$x=\alpha x_1+(1-\alpha)x_2 \in D$ 
+   است. با توجه به 
+\eqref{5-3} 
+   می‌توان نوشت: 
+\begin{equation}
+f(x_1)\geqslant f(x)+\nabla f(x)^T(x_1-x) 
+\label{5-4}
+\end{equation}
+\begin{equation}
+f(x_2)\geqslant f(x)+\nabla f(x)^T(x_2-x) 
+\label{5-5}
+\end{equation} 
+با ضرب معادله‌ی  
+\eqref{5-4} 
+در 
+$\alpha$
+ و ضرب معادله‌ی 
+ \eqref{5-5}
+ در 
+$(1-\alpha)$
+ و جمع آن‌ها نتیجه می‌شود: 
+ \begin{equation}
+ \alpha f(x_1)+(1-\alpha)f(x_2)\geqslant f(x)+\nabla f(x)^T(\alpha x_1+(1-\alpha)x_2-x)=f(x)
+ \label{5-6}
+ \end{equation}
+ بنا‌بر‌این 
+ $f(x)$
+  محدب است. 
+\end{proof}
+\begin{theorem}\label{p5-4}
+اگر 
+$f(x)$
+و
+$g(x)$
+دو تابع محدب با دامنه محدب 
+$D$
+باشد، آن‌گاه 
+$r(x)=f(x)+g(x)$, 
+نیز بر 
+$D$ 
+ محدب است. 
+\begin{proof}
+فرض کنید 
+$x_1,x_2 \in D$
+باشند،  برای 
+$\alpha\in(0,1)$ ،
+\quad
+$x=\alpha x_1+(1-\alpha)x_2 $ 
+قرار می‌دهیم. بنا به محدب بودن
+$D$ ،
+نتیجه می‌شود
+$x\in D$
+است. حال 
+%\begin{equation}
+%r(x)=r(\alpha x_1+(1-\alpha)x_2)
+%\label{5-7}
+%\end{equation}
+%\begin{equation}
+%=f(\alpha x_1+(1-\alpha)x_2)+g(\alpha x_1+(1-\alpha)x_2)
+%\label{5-8}
+%\end{equation}
+%\begin{equation}
+%\leqslant \alpha f(x_1)+(1-\alpha)f(x_2)+\alpha g(x_1)+(1-\alpha)g(x_2)
+%\label{5-9} 
+%\end{equation}
+%\begin{equation}
+%=\alpha r(x_1)+(1-\alpha)r(x_2)\label{5-10}
+%\end{equation}
+\begin{align}
+r(x) &= r(\alpha x_1+(1-\alpha)x_2)
+ \nonumber\\
+&=  f(\alpha x_1+(1-\alpha)x_2)+g(\alpha x_1+(1-\alpha)x_2)
+\label{5-8}\\
+&\leqslant \alpha f(x_1)+(1-\alpha)f(x_2)+\alpha g(x_1)+(1-\alpha)g(x_2)
+\label{5-9} \\
+&=\alpha r(x_1)+(1-\alpha)r(x_2)\label{5-10}
+\end{align}
+بنا‌بر‌این 
+$r(x)$
+محدب است. 
+\end{proof}
+\end{theorem}
+\begin{theorem}(تابع هدف لاسو محدب است ).\label{p5-5} 
+تابع هدف لاسو ،
+$h(\beta) $،
+در معادله‌ی 
+\eqref{o4-1} 
+محدب است. 
+\begin{proof}
+یاد‌آوری می‌شود،  تابع هدف لاسو به صورت زیر تعریف می‌شود:
+ 
+\begin{equation*}
+\argmin_\beta h(\beta)=\frac{1}{2}\norm{y-X\beta}_2^2+\lambda\norm{\beta}_1  \quad   \lambda\geqslant0
+\end{equation*}
+تابع هدف  لاسو 
+را می‌توان به صورت زیر نوشت: 
+\begin{equation}
+h(\beta)=f(\beta)+g(\beta)
+\label{5-11}
+\end{equation}
+که 
+$f(\beta)=\frac{1}{2}\norm{y-X\beta}_2^2$
+و
+$g(\beta)=\lambda\norm{\beta}_1$
+می‌باشد. 
+%توجه دارید که دامنه توابع 
+%$f,g$
+%مجموعه‌ی محدب  
+%$\mathbb {R}^n$
+%است. 
+$f(\beta)$ 
+را نیز می‌توان به صورت زیر نمایش داد:
+\begin{equation*}
+f(\beta)=\frac{1}{2}(y-X\beta)^T(y-X\beta)
+\end{equation*}
+بنابراین  مشتق مرتبه اول 
+$f(\beta)$
+ به صورت  
+%\begin{equation*}
+$\nabla f(\beta)=X^Ty+X^TX\beta$
+%\end{equation*}
+می‌باشد و هسیان تابع 
+$f(\beta)$، 
+به صورت
+$\nabla^2f(\beta)=X^TX $
+است. 
+لذا برای هر بردار 
+$n\times 1$ 
+ مانند 
+ $z$، 
+ خواهیم داشت:
+$$z^TX^TXz=(Xz)^TXz=\norm{Xz}_2^2\geqslant 0$$
+ بنا‌بر‌این 
+ $\nabla^2f(\beta)$ 
+ نیمه معین مثبت است. پس بنا به قضیه 
+ \ref{p5-3}،
+ $f(\beta)$
+ محدب است. 
+ 
+ برای هر 
+ $\beta_1,\beta_2$
+ و هر
+ $\alpha \in(0,1)$، 
+ $\beta=\alpha\beta_1+(1-\alpha)\beta_2$
+ در نظر می‌گیریم، روابط زیر را خواهیم داشت:
+ \begin{align}
+ g(\beta) &=\lambda\norm{\alpha\beta_1+(1-\alpha)\beta_2}_1
+ \label{5-12} \\
+ &\leqslant\lambda\norm{\alpha\beta_1}_1+\lambda\norm{(1-\alpha)\beta_2}_1
+ \label{5-13}\\
+ &=\lambda\alpha\norm{\beta_1}_1+\lambda(1-\alpha)\norm{\beta_2}_1
+ \label{5-14} \\
+ &=\alpha g(\beta_1)+(1-\alpha)g(\beta_2)\label{5-15}
+ \end{align}
+ بنا‌بر‌این 
+ $g(\beta)$ 
+ محدب است. 
+ چون 
+ $g(\beta),f(\beta)$ 
+ هر دو محدب هستند. پس بنا به قضیه
+ \ref{p5-4}، %\quad
+ 
+ $h(\beta)=f(\beta)+g(\beta)$ 
+ نیز محدب است. 
+\end{proof}
+\end{theorem}
+\begin{theorem}\label{p5-6}
+اگر 
+$f(x)$
+یک تابع محدب بر مجموعه محدب 
+$D$ 
+ باشد آن‌گاه هر مینیمم محلی 
+$f$ 
+بر 
+$D $، 
+یک مینیمم سراسری 
+$f$ 
+بر 
+$D $ 
+است. 
+\begin{proof}
+فرض کنید 
+$x^*$ 
+یک مینیمم محلی باشد که مینیمم سراسری نیست، پس یک مینیمم سراسری مانند 
+$x^*_g$ 
+ وجود دارد به طوری که 
+ \begin{equation}
+ f(x^*_g)<f(x^*)
+ \label{5-16}
+ \end{equation}
+ به علاوه چون 
+ $x^*$
+ یک مینیمم محلی است، لذا: 
+ \begin{equation}
+ f(y)\geqslant f(x^*)\qquad \forall y\in \textrm{nbhd}(x^*)
+ \label{5-17}
+\end{equation}
+می‌باشد، که  در این‌جا 
+ $\textrm{nbhd}(x^*)$
+ همسایگی محلی 
+ $x^*$
+ می‌باشد. بنا به محدب بودن 
+ $f$ 
+ و 
+ $D$ 
+ برای هر 
+ $\alpha \in (0,1)$ 
+ می‌توان نوشت: 
+ \begin{align}
+ f(\alpha x^*+(1-\alpha)x^*_g) &\leqslant\alpha f(x^*)+(1-\alpha)f(x^*_g)
+  \label{5-18} \\
+  &<\alpha f(x^*)+(1-\alpha)f(x^*) \textrm{بنا به معادله \eqref {5-16} }
+  \label{5-19}\\
+  &=f(x^*)\label{5-20}
+  \end{align}
+  برای مقدار 
+  $\alpha$ 
+  به اندازه‌ی کافی کوچک به طوری که 
+  $y=\alpha x^*+(1-\alpha)x^* \in \textrm{nbhd}(x^*)$ 
+  باشد، نتیجه می‌شود: 
+  \begin{equation}
+  f(y)<f(x^*) \qquad y \in \textrm{nbhd}(x^*) 
+  \label{5-21}
+  \end{equation} 
+  با مقایسه معادلات 
+  \eqref{5-17}
+  و
+  \eqref{5-21} 
+  به تناقض می رسیم. بنا‌بر‌این بایستی 
+  $f(x^*_g)\geqslant f(x^*)$ 
+  باشد. اما چون 
+  $x^*_g$ 
+  یک مینیمم سراسری است پس باید 
+  $f(x^*_g)\leqslant f(x^*)$ 
+  باشد. بنا‌بر‌این 
+  $f(x^*_g)=f(x^*)$ 
+  است. به عبارت دیگر مینیمم محلی 
+  $x^*$،  
+  مینیمم سراسری نیز می‌باشد. 
+\end{proof}
+\end{theorem}
+\begin{remark}
+توجه داشته باشید که در قضیه 
+\ref{p5-6} 
+$x^*$ 
+لزوما بر‌ا‌بر 
+$x^*_g$ 
+نمی‌باشد. این کاملا ممکن  است که 
+$x^*\neq x^*_g$ 
+باشد اما همزمان محدب  بودن 
+$f$ 
+روی دامنه‌ی 
+$D$ 
+نتیجه دهد که 
+$f(x^*_g)=f(x^*)$ 
+است. 
+\end{remark}
+\section{ الگوریتم شوتینگ برای لاسو}
+در این قسمت الگوریتمی به نام الگوریتم شوتینگ
+\LTRfootnote{Shooting algorithm}
+%در این قسمت اشتقاقی ساده از الگوریتم 
+برای حل مسئله لاسو بیان می‌کنیم.
+%بیان می‌شود.
+ ابتدا نمونه ای از بهینه‌سازی یک متغیره  را توضیح  می‌دهیم، مثلا هنگامی که 
+$n=1$ 
+باشد. سپس نشان خواهیم داد چگونه این نمونه ساده می‌تواند برای حالت‌ها‌ی چند پارامتری با الگوریتم 
+ شوتینگ به کار گرفته شود. 
+\subsection{نمونه یک متغیره: $n=1$ }
+مسئله بهینه‌سازی 
+\eqref{o4-1} 
+به دلیل وجود جمله‌ی جریمه 
+$l_1$، 
+ناهموار است.  این مسئله را می‌توان با تعریف یک متغیر اسکالر 
+$t$ 
+هموار نمود. گزاره بعد رابطه ای بین این دو مسئله بهینه سازی ایجاد می‌کند.
+
+\begin{theorem}\label{p6-1}
+فرض کنیم 
+$\beta\in \mathbb{R}$ 
+یک اسکالر و 
+$x,y$ 
+بردار‌ها‌یی 
+$l\times1$ 
+باشند.  مسئله بهینه‌سازی یک بعدی زیر
+%$1-D$ 
+مفروض است: 
+\begin{equation}
+\argmin_\beta h(\beta)=\frac{1}{2}\norm{y-x\beta}_2^2+\lambda\abs{\beta} \qquad   \lambda\geqslant0
+\label{o6-1}
+\end{equation} 
+فرض کنیم 
+$\beta^*_1$ 
+جوابی برای معادله 
+\eqref{o6-1} 
+باشد. مسئله بهینه‌سازی یک بعدی زیر
+%$1-D$ 
+ را نیز در نظر گرفته: 
+%\begin{equation}
+\begin{align}
+\argmin_\beta \bar{h} (\beta)=&\frac{1}{2}\norm{y-x\beta}_2^2+\lambda t \qquad   \lambda\geqslant0
+\label{6-2}\\
+%\end{equation}
+%\begin{align}
+t-\beta &\geqslant 0 \label{6-3}\\
+t+\beta&\geqslant 0 \label{6-4}
+\end{align}
+فرض می‌کنیم 
+$(\beta^*,t^*)$ 
+جوابی برای معادله 
+\eqref{6-2} 
+باشد. در این صورت 
+$\beta^*=\beta^*_1$ 
+می‌باشد. 
+\begin{proof}
+بنا به قضیه 
+\ref{p5-5}
+تابع هدف در معادله 
+\eqref{o6-1} 
+محدب است. فرض کنیم
+$(t_1,\beta_1)$ 
+و 
+$(t_2,\beta_2)$ 
+در محدودیت‌های 
+\eqref{6-2} 
+صدق کند. پس 
+$t_1+\beta_1\geqslant 0$ 
+و
+$t_1-\beta_1\geqslant 0$ 
+و هم‌چنین 
+$t_2+\beta_2\geqslant 0$ 
+و
+$t_2-\beta_2\geqslant 0$ 
+می‌باشند.
+$\alpha \in (0,1)$  
+ را در نظر گرفته و 
+$t=\alpha t_1+(1-\alpha)t_2$ 
+و
+$\beta=\alpha \beta_1+(1-\alpha)\beta_2$ 
+قرار می‌دهیم. بنابراین
+\begin{equation*}
+t-\beta=\alpha(t_1-\beta_1)+(1-\alpha)(t_2-\beta_2)\geqslant 0
+\end{equation*}
+و به طور  مشابه 
+\begin{equation*}
+t+\beta=\alpha(t_1+\beta_1)+(1-\alpha)(t_2+\beta_2)\geqslant 0
+\end{equation*}
+می‌باشد. لذا
+$(t,\beta)$ 
+نیز در محدودیت‌ها صدق می‌کند، بنابراین محدودیت‌ها‌ی تعریف شده یک مجموعه محدب است. 
+
+هسیان تابع هدف در 
+\eqref{6-2} 
+برابر 
+\begin{equation}
+H(\beta,t)=\left[\begin{array}{ccccccc}
+(x^Tx) &  0  \\
+0&  0 \end{array}\right]
+\end{equation}
+%$H(\beta,t)=(x^Tx)$ 
+می‌باشد.  واضح است که $H$ نیمه معین مثبت می‌باشد.  بنا‌بر‌این بنا به قضیه 
+\ref{p5-3} 
+مسئله بهینه‌سازی 
+\eqref{6-2} 
+محدب است. لذا بنا به قضیه 
+\ref{p5-6} 
+هر مینیمم محلی از 
+\eqref{o6-1}
+یا 
+\eqref{6-2} 
+نیز یک بهینه سراسری است. چون 
+$(\beta^*,t^*)$ 
+یک جواب محلی (‌و بنا‌بر‌این سراسری‌‌) از 
+\eqref{6-2} 
+است پس برای همه‌ی 
+$(\beta,t)$  
+ها‌یی که 
+$t-\beta\geqslant 0$ 
+و
+$t+\beta\geqslant 0$ 
+برقرار باشد،  می‌توان نوشت: 
+\begin{equation}
+\frac{1}{2}\norm{y-x\beta^*}_2^2+\lambda t^* \leqslant \frac{1}{2}\norm{y-x\beta}_2^2+\lambda t
+\label{6-5}
+\end{equation} 
+به ویژه 
+$\beta=\beta^*_1$ 
+و
+$t=\abs{\beta^*_1}$ 
+در محدودیت‌های  
+\eqref{6-2} 
+صدق می‌کند. بنا‌بر‌این خواهیم داشت: 
+\begin{equation}
+\frac{1}{2}\norm{y-x\beta^*}_2^2+\lambda t^* \leqslant 
+\frac{1}{2}\norm{y-x\beta^*_1}_2^2+\lambda\abs{\beta^*_1} 
+\label{6-6}
+\end{equation}
+چون 
+$\beta^*_1$ 
+یک مینیمم سراسری از 
+\eqref{o6-1}
+است، پس می‌توان نوشت: 
+\begin{equation}
+\frac{1}{2}\norm{y-x\beta^*_1}_2^2+\lambda\abs{\beta^*_1}\leqslant 
+\frac{1}{2}\norm{y-x\beta^*}_2^2+\lambda\abs{\beta^*} 
+\label{6-7}
+\end{equation}
+با جمع کردن 
+\eqref{6-6} 
+و
+\eqref{6-7} 
+و ساده کردن آن نتیجه می‌شود: 
+\begin{equation}
+t^*\leqslant \abs{\beta^*}
+\label{6-8}
+\end{equation}
+اما 
+$t^*$ 
+در
+$t^*\geqslant \beta^*$ 
+و
+$t^*\geqslant -\beta^*$ 
+صدق می‌کند،  یعنی 
+$t^*\geqslant \abs{\beta^*}$ 
+می‌باشد. پس با توجه به 
+\eqref{6-8} 
+باید 
+\begin{equation}
+t^*= \abs{\beta^*}
+\label{6-9}
+\end{equation} 
+باشد. با جای‌گذاری 
+\eqref{6-9}  
+در 
+\eqref{6-6}  
+نتیجه می‌شود: 
+\begin{equation}
+\frac{1}{2}\norm{y-x\beta^*}_2^2+\lambda\abs{\beta^*}\leqslant 
+\frac{1}{2}\norm{y-x\beta^*_1}_2^2+\lambda\abs{\beta^*_1} 
+\label{6-10}
+\end{equation} 
+با مقایسه 
+\eqref{6-7}
+و
+\eqref{6-10} 
+داریم: 
+\begin{equation}
+\frac{1}{2}\norm{y-x\beta^*}_2^2+\lambda\abs{\beta^*}= 
+\frac{1}{2}\norm{y-x\beta^*_1}_2^2+\lambda\abs{\beta^*_1} 
+\label{6-11}
+\end{equation} 
+با گسترش آن نتیجه می‌شود: 
+\begin{equation}
+\frac{1}{2}y^Ty+\frac{1}{2}(\beta^*)^2x^Tx-y^Tx\beta^*+\lambda \abs{\beta^*}=
+\frac{1}{2}y^Ty+\frac{1}{2}(\beta^*_1)^2x^Tx-y^Tx\beta^*_1+\lambda \abs{\beta^*_1}
+\label{6-12}
+\end{equation}
+\begin{description}
+\item[حالت اول]:
+ 
+$\lambda=0$: 
+در این حالت 
+$\frac{1}{2}\norm{y-x\beta^*_1}_2^2+\lambda\abs{\beta^*_1}= 
+\frac{1}{2}\norm{y-x\beta^*_1}_2^2 $
+که به ازای   
+ 
+$\beta^*_1=y^Tx/x^Tx$ 
+مینیمم می‌شود. بنابراین در این حالت 
+$\beta^*=\beta^*_1=y^Tx/x^Tx$ 
+می‌باشد. 
+
+\item[حالت دوم ]:
+
+$\lambda\neq 0 , y^Tx=0 $
+باشد: در این حالت
+ 
+$\frac{1}{2}\norm{y-x\beta^*_1}_2^2+\lambda\abs{\beta^*_1}=
+\frac{1}{2}y^Ty+\frac{1}{2}(\beta^*_1)^2x^Tx+\lambda \abs{\beta^*_1}$ 
+است که به ازای 
+$\beta^*_1=0$ 
+مینیمم می‌شود.   
+
+ به طور مشابه 
+$$\frac{1}{2}\norm{y-x\beta^*}_2^2+\lambda t^*=\frac{1}{2}\norm{y-x\beta^*}_2^2+\lambda\abs{\beta^*}=
+\frac{1}{2}y^Ty+\frac{1}{2}(\beta^*)^2x^Tx+\lambda \abs{\beta^*}$$
+می‌باشد، که به ازای
+$\beta^*=0$ 
+مینیمم می‌شود. 
+بنابراین در این حالت 
+$\beta^*=\beta^*_1=0$ 
+می‌باشد.  
+\item[حالت سوم ]:
+ 
+$\lambda\neq 0 , y^Tx\neq0 $ 
+باشد. معادله‌ی 
+\eqref{6-12} 
+برای همه‌ی مقادیر 
+$y, x, \lambda$ 
+برقرار است. با برابر قرار دادن جملات شامل 
+$\lambda$ 
+باید 
+\begin{equation}
+\abs{\beta^*}=\abs{\beta^*_1}
+\label{6-13}
+\end{equation} 
+باشد. معادله‌ی 
+\eqref{6-13} 
+تضمین می‌کند که 
+$\frac{1}{2}(\beta^*)^2x^Tx=\frac{1}{2}(\beta^*_1)^2x^Tx$ 
+است. با برابر قرار دادن ضرایب 
+$y^Tx$ 
+در هر دو طرف معادله‌ی 
+\eqref{6-12} 
+نتیجه می‌شود: 
+\begin{equation}
+-y^Tx\beta^*=-y^Tx\beta^*_1
+\label{6-14}
+\end{equation}
+چون 
+$y^Tx\neq 0$ 
+است. بنابراین بایستی 
+$\beta^*=\beta^*_1$ 
+باشد که با معادله‌ی 
+\eqref{6-13} 
+سازگار است. 
+
+بنابراین در همه‌ی حالات همان‌طور که ادعا شد 
+$\beta^*=\beta^*_1$ 
+می‌باشد. 
+\end{description}
+\end{proof}
+\end{theorem} 
+در قضیه فوق نشان داده شد که هر دو مسئله بهینه‌سازی مطرح شده دارای جواب یکسان هستند. در قضیه بعد  این جواب را به ‌دست می‌آوریم.
+
+\begin{theorem}\label{p6-2}
+ مسئله بهینه سازی یک بعدی 
+%$1-D$
+زیر مفروض است: 
+\begin{align}
+ %\begin{equation}
+ \argmin_\beta \bar{h} (\beta)=&\frac{1}{2}\norm{y-x\beta}_2^2+\lambda t \qquad   \lambda\geqslant0
+ \label{6-15}\\
+% \end{equation}
+% \begin{align}
+ t-\beta &\geqslant 0 \label{6-16}\\
+ t+\beta&\geqslant 0 \label{6-17}
+ \end{align}
+ اگر
+ $x\neq 0$ 
+ و
+ $(\beta^*,t^*)$ 
+ جوابی برای معادله 
+ \eqref{6-15} 
+ باشد. آن‌گاه
+ $\beta^*$ 
+ به صورت زیر حاصل می‌شود: 
+ 
+ \begin{equation}
+ \beta^* = \left\{
+ \begin{array}{rl}
+ \frac{(y^Tx-\lambda)}{x^Tx} & \quad ;\quad y^Tx-\lambda>0\\
+ \frac{(y^Tx+\lambda)}{x^Tx} & \quad ;\quad y^Tx+\lambda<0\\
+ 0 & \quad ;\quad -\lambda \leqslant y^Tx\leqslant\lambda
+ \end{array} \right.
+ \label{6-18}
+ \end{equation} 
+ \begin{proof}
+فرم  لاگرانژ برای مسئله بهینه‌سازی 
+ \eqref{6-15}
+ به صورت زیر است: 
+ \begin{equation}
+ L(\beta,t,\lambda_1,\lambda_2)=\frac{1}{2}\norm{y-x\beta}_2^2+\lambda t
+ -\lambda_1(t-\beta)-\lambda_2(t+\beta)
+ \label{6-19}
+ \end{equation}
+ شرایط بهینگی کروش‌کان‌تاکر 
+ $(KKT)$ 
+ برای 
+ $(\beta^*,t^*)$ 
+ به صورت زیر حاصل می‌شوند: 
+\begin{equation}
+\begin{aligned}
+\frac{\partial L}{\partial \beta} & =0\Longrightarrow \beta x^Tx=y^Tx+\lambda_2-\lambda_1 \\
+\frac{\partial L}{\partial t} & =0\Longrightarrow \lambda_1+\lambda_2=\lambda
+\end{aligned}
+\label{6-20}
+\end{equation}
+\begin{equation*}
+ \left.%
+ \begin{array}{@{}r@{\quad}ccrr@{}}
+   t-\beta& \geqslant 0 \\
+  t+\beta& \geqslant 0 
+ \end{array}%
+ \right\} \textrm{محدودیت‌های نامساوی}
+ \end{equation*}
+ \begin{equation*}
+  \left.%
+  \begin{array}{@{}r@{\quad}ccrr@{}}
+    \lambda_1& \geqslant 0 \\
+   \lambda_2& \geqslant 0 
+  \end{array}%
+\right\} \textrm{مثبت بودن $\lambda_1,\lambda_2$}
+\end{equation*}
+ \begin{equation*}
+    \left.%
+\begin{array}{@{}r@{\quad}ccrr@{}}
+\lambda_1(t-\beta)& = 0 \\
+ \lambda_2(t+\beta)& = 0 
+\end{array}%
+\right\} \textrm{محدودیت‌ها‌ی مکمل}
+\end{equation*}
+اگر 
+$y^Tx=0$ 
+باشد آن‌گاه همان‌گونه که در قضیه
+\ref{p6-1}
+حالت اول و دوم نشان دادیم 
+$\beta^*=0$ 
+می‌باشد. بنابراین بدون از دست دادن کلیت فرض می‌شود 
+$y^Tx\neq0$ 
+باشد. 
+
+\begin{description}
+\item[حالت اول]:
+
+$y^Tx-\lambda>0$ 
+باشد:
+
+از رابطه‌ی 
+\eqref{6-20} ،
+$\beta x^Tx=y^Tx+\lambda_2-\lambda_1$ 
+و
+$\lambda_1=\lambda-\lambda_2$
+می‌باشد. بنابراین 
+\begin{equation}
+\beta x^Tx=y^Tx-\lambda+2\lambda_2 \label{mf}
+\end{equation}
+می‌باشد. چون 
+$\lambda_2\geqslant0$ 
+و بنا به فرض حالت اول 
+$y^Tx-\lambda>0$ 
+است. لذا
+\begin{equation}
+\beta x^Tx=(y^Tx-\lambda)+2\lambda_2>0
+\label{6-21}
+\end{equation}
+چون 
+$x\neq 0$ 
+است، پس باید
+$\beta>0$ 
+باشد. 
+همچنین با جمع محدودیت‌ها‌ی نامساوی در 
+\eqref{6-20} 
+نتیجه می‌شود
+$t\geqslant 0$  
+است. بنابراین در حالت اول نتیجه می‌شود: 
+$(t+\beta)>0$ 
+است. بنابراین محدودیت‌ها‌ی مکمل در 
+\eqref{6-20}  
+نتیجه می‌دهد 
+$\lambda_2=0$ 
+است. لذا بنا به 
+\eqref{6-21} 
+داریم: 
+\begin{equation}
+\beta=\frac{(y^Tx-\lambda)}{x^Tx}
+\label{6-22}
+\end{equation} 
+\item[حالت  دوم ]:
+
+$ y^Tx+\lambda<0$ 
+باشد:
+ 
+بنا به رابطه‌ی 
+\eqref{6-20} 
+$\beta x^Tx=y^Tx+\lambda_2-\lambda_1$ 
+و
+$\lambda_2=\lambda-\lambda_1$
+می‌باشد. بنابراین 
+\begin{equation}
+\beta x^Tx=y^Tx+\lambda-2\lambda_1\label{fm}
+\end{equation}
+می‌باشد. چون 
+$\lambda_1\geqslant0$ 
+ و بنا به فرض حالت دوم 
+$y^Tx+\lambda<0$ 
+است، پس 
+\begin{equation}
+\beta x^Tx=(y^Tx+\lambda)-2\lambda_1<0
+\label{6-23}
+\end{equation}  
+
+می‌باشد. 
+چون 
+$x\neq 0$ 
+است. پس باید
+$\beta<0$ 
+باشد. همچنین از محدودیت‌ها‌ی نامساوی نتیجه می‌شود که 
+$t\geqslant \abs \beta\geqslant 0$ 
+است، پس در حالت دوم باید
+$(t-\beta)>0$ 
+باشد. بنابراین محدودیت‌ها‌ی مکمل در 
+\eqref{6-20}  
+نتیجه می‌دهد 
+$\lambda_1=0$ 
+است. لذا بنا به
+\eqref{6-23} 
+داریم: 
+\begin{equation}
+\beta=\frac{(y^Tx+\lambda)}{x^Tx}
+\label{6-24}
+\end{equation} 
+می‌باشد. 
+\item[حالت سوم ]: 
+
+$-\lambda\leqslant y^Tx\leqslant \lambda$
+باشد: 
+ 
+اگر 
+$\beta>0$ 
+ باشد. پس
+$(t+\beta)>0$ 
+است و نتیجه می‌دهد:
+$\lambda_2=0$ 
+است (بنا به محدودیت‌ها‌ی مکمل) و مطابق 
+ \eqref{6-22} 
+ $\beta=\frac{(y^Tx-\lambda)}{x^Tx}$ 
+ می‌باشد. اما در حالت سوم   
+ $y^Tx-\lambda\leqslant 0$ 
+ است یعنی 
+ $\beta\leqslant0$ 
+  است که این تناقض است. 
+
+به طور مشابه  اگر 
+   $\beta<0$ 
+   باشد، پس 
+   $(t-\beta)>0$ 
+   است که نشان می‌دهد 
+   $\lambda_1=0$  
+   است (بنا به محدودیت مکمل )
+    و مطابق 
+   \eqref{6-24} 
+    $\beta=\frac{(y^Tx+\lambda)}{x^Tx}$ 
+    می‌باشد. بنا به فرض حالت سوم 
+    $y^Tx+\lambda\geqslant0$ 
+    است که نتیجه می‌دهد: 
+     $\beta\geqslant0$ 
+     است و این تناقض است. 
+     
+     تنها راه برای جلوگیری از تناقض انتخاب 
+       $\beta=0$ 
+       می‌باشد که  با استفاده از روابط 
+       \eqref{mf}
+       و
+       \eqref{fm}
+       به انتخاب معتبر ضرایب لاگرانژ به فرم زیر منتهی می‌شود: 
+      
+\begin{equation}
+   \lambda_1= \frac{\lambda+y^Tx}{2}\geqslant 0
+   \label{6-25}
+\end{equation}
+
+\begin{equation}
+   \lambda_2= \frac{\lambda-y^Tx}{2}\geqslant 0
+   \label{6-26}
+\end{equation}
+می‌توان بررسی کرد که 
+$\beta=0$ 
+ و 
+$t=0$
+ و
+$\lambda_1$،  $\lambda_2$
+ به دست آمده در 
+\eqref{6-25}، 
+\eqref{6-26} 
+  در شرایط بهینگی کروش‌کان‌تاکر در رابطه‌ی 
+\eqref{6-20} 
+  صدق می‌کند. بنابراین در تمام حالت‌ها، مطابق آن‌چه ادعا کردیم  
+$\beta^*$ 
+   توسط رابطه‌ی 
+\eqref{6-18} 
+      تعیین می‌گردد. 
+\end{description}  
+\end{proof}
+\end{theorem} 
+
+\subsection{حالت چند متغیره: $n>1$}
+در این قسمت 
+روش بهینه سازی ارائه شده در
+%\lr{coordinate wise} 
+\cite{Fu1998Penalized}  
+که با عنوان 'الگوریتم  شوتینگ`
+نیز از آن یاد می‌شود را بیان  کرده  و  همگرایی این روش به مینیمم سراسری تابع هدف  لاسو را نشان می‌دهیم.
+
+تابع هدف  لاسو مجموع دو تابع محدب است که یکی از آن‌ها مشتق‌پذیر نیست. اما قسمت مشتق ناپذیر آن، تفکیک‌پذیر به مؤلفه‌ها‌ی منفرد  مبتنی بر مختصات 
+\LTRfootnote{Coordinate wise} 
+می‌باشد.
+
+برای مسائل بهینه‌سازی با این ساختار، روش بهینه‌سازی  مبتنی بر مختصات به مینیمم سراسری همگرا است
+\cite{Fu1998Penalized}. 
+برای توضیحات بیش‌تر در خصوص روش مبتنی بر مختصات  و همگرایی این روش به 
+\cite{Tseng1988coordinate}
+مراجعه شود.
+
+در الگوریتم
+\eqref{alg:shooting}
+، الگوریتم شوتینگ برای حل مسئله بهینه‌سازی  لاسو را  مطرح می‌کنیم، و 
+%\ref{algorithm6-3}
+در قضیه
+\ref{p6-3}
+همگرایی این الگوریتم به مینیمم مبتنی بر مختصات تابع هدف لاسو را اثبات می‌نماییم
+\cite{tibshirani1996regression}.
+\newpage
+\begin{algorithm}[t]
+\onehalfspacing
+\caption{الگوریتم  شوتینگ برای حل مسئله لاسو:
+%\begin{equation}
+%\label{6-27}
+%\end{equation} 
+} \label{alg:shooting}
+%مسئله بهینه‌سازی  لاسو
+%%\lr{LASSO} 
+%را در نظر می‌گیریم: 
+%\begin{equation}
+%\argmin_\beta h(\beta)=\frac{1}{2}\norm{y-X\beta}_2^2+\lambda\norm{\beta}_1  \quad   \lambda\geqslant0
+%\label{6-27}
+%\end{equation}
+%که در آن
+%$X=[x_1,x_2,...,x_n]$ 
+%و
+%$\beta=[\beta_1,\beta_2,...,\beta_n]^T$ 
+%می‌باشد. 
+%
+%$X^{(-i)}=[x_1,...,x_{i-1},x_{i+1},...,x_n]$
+%و
+%$\beta^{(-i)}=[\beta_1,...,\beta_{i-1},\beta_{i+1},...,\beta_n]$
+%قرار می‌دهیم. روش حل زیر را در نظر می‌گیریم:
+\begin{algorithmic}[1]
+\REQUIRE
+$X=[x_1,x_2,...,x_n]$ 
+,
+$y$
+و
+$\lambda$
+ و 
+$X^{(-i)}=[x_1,...,x_{i-1},x_{i+1},...,x_n]$
+و
+            
+   $\beta^{(-i)}=[\beta_1,...,\beta_{i-1},\beta_{i+1},...,\beta_n]$ 
+ که به ترتیب  از حذف $i$‌امین مؤلفه بردار‌های  
+$X$
+و
+$\beta$ 
+حاصل می‌شوند، و 
+$\beta_0$
+( مقدار اولیه 
+$\beta$ 
+که مثلا از روش کمترین مربعات یا  روش تصادفی حاصل می‌شود. )
+\ENSURE
+$\beta$ ی که 
+$h(\beta)$ 
+را کمینه کند:
+ $\argmin_\beta h(\beta)=\frac{1}{2}\norm{y-X\beta}_2^2+\lambda\norm{\beta}_1  \quad  
+ \lambda\geqslant0$
+  \STATE 
+$\beta=\beta_0$
+  \STATE   
+برای 
+$k=0,1,2,...,m$  
+دو مرحله‌ زیر را تکرار می‌کنیم:
+  %\STATE
+
+ \begin{enumerate}
+\item 
+$f_k=h(\beta)$ 
+\item 
+برای 
+$i=1,2,...,n$
+مراحل زیر را انجام می‌دهیم:
+\begin{itemize}
+\item 
+مقدار فعلی 
+$\beta^{(-i)}$ 
+را برای حل مسئله بهینه‌سازی یک بعدی
+%$1-D$
+زیر به کار می‌بریم. 
+\begin{equation}
+\min_{\beta_i} h'(\beta)=\frac{1}{2}\norm{y_i-x_i\beta_i}_2^2+\lambda\abs{\beta_i}
++\lambda\norm{\beta^{(-i)}}_1  \quad   \lambda\geqslant0
+\label{6-28}
+\end{equation}
+که 
+\begin{equation}
+y_i=y-X^{-i}\beta^{(-i)}
+\label{6-29}
+\end{equation}
+\item 
+فرض  می‌کنیم 
+$\beta^*_i$ 
+جواب 
+\eqref{6-28} 
+باشد، آن‌گاه 
+$i$ 
+امین مؤلفه‌ی 
+$\beta$ 
+را به‌روز‌رسانی کرده، برابر 
+$\beta^*_i$ 
+قرار می‌دهیم. یعنی
+$\beta_i=\beta^*_i$. 
+\end{itemize}
+\end{enumerate}
+% سپس دنباله‌ای از تکرار‌ها‌ی 
+%$f_1$,$f_2$,...,$f_m$ 
+%به مینیمم مبتنی بر مختصات 
+%$h(\beta)$ 
+%در 
+%\eqref{6-27} 
+%همگرا می‌شود وقتی که 
+%$m\longrightarrow \infty$. 
+\end{algorithmic}
+\end{algorithm}
+
+%\begin{algorithm}[h]\label{algorithm6-3}
+%مسئله بهینه‌سازی  لاسو
+%%\lr{LASSO} 
+%را در نظر می‌گیریم: 
+%\begin{equation}
+%\argmin_\beta h(\beta)=\frac{1}{2}\norm{y-X\beta}_2^2+\lambda\norm{\beta}_1  \quad   \lambda\geqslant0
+%\label{6-27}
+%\end{equation}
+%که در آن
+%$X=[x_1,x_2,...,x_n]$ 
+%و
+%$\beta=[\beta_1,\beta_2,...,\beta_n]^T$ 
+%می‌باشد. 
+%
+%$X^{(-i)}=[x_1,...,x_{i-1},x_{i+1},...,x_n]$
+%$\beta^{(-i)}=[\beta_1,...,\beta_{i-1},\beta_{i+1},...,\beta_n]$
+%قرار می‌دهیم. روش حل زیر را در نظر می‌گیریم:
+%\begin{itemize}
+%\item 
+%مقدار‌دهی اولیه می‌کنیم:
+%$\beta=\beta_0$
+%(برای نمونه از روش کمترین مربعات، کمترین مربعات منظم شده یا تصادفی استفاده می‌کنیم. )
+%\item 
+%برای 
+%$k=0,1,2,...,m$ 
+%\begin{itemize}
+%\item 
+%$f_k=h(\beta)$ 
+%را محاسبه می‌کنیم. 
+%\item 
+%برای 
+%$i=1,2,...,n$
+%\begin{enumerate}
+%\item 
+%مقدار فعلی 
+%$\beta^{(-i)}$ 
+%را برای حل مسئله بهینه‌سازی یک بعدی
+%%$1-D$
+%زیر به کار می‌بریم. 
+%\begin{equation}
+%\min_{\beta_i} h'(\beta)=\frac{1}{2}\norm{y_i-x_i\beta_i}_2^2+\lambda\abs{\beta_i}
+%+\lambda\norm{\beta^{(-i)}}_1  \quad   \lambda\geqslant0
+%\label{6-28}
+%\end{equation}
+%که 
+%\begin{equation}
+%y_i=y-X^{-i}\beta^{(-i)}
+%\label{6-29}
+%\end{equation}
+%\item 
+%فرض  می‌کنیم 
+%$\beta^*_i$ 
+%جواب 
+%\eqref{6-28} 
+%باشد، آن‌گاه 
+%$i$ 
+%امین مؤلفه‌ی 
+%$\beta$ 
+%را به‌روز‌رسانی کرده، برابر 
+%$\beta^*_i$ 
+%قرار می‌دهیم. یعنی
+%$\beta_i=\beta^*_i$. 
+%\end{enumerate}
+%\end{itemize}
+%\end{itemize} 
+%
+%سپس دنباله‌ای از تکرار‌ها‌ی 
+%$f_1$,$f_2$,...,$f_m$ 
+%به مینیمم مبتنی بر مختصات 
+%$h(\beta)$ 
+%در 
+%\eqref{6-27} 
+%همگرا می‌شود وقتی که 
+%$m\longrightarrow \infty$. 
+%\end{algorithm}
+\begin{theorem}\label{p6-3}
+الگوریتم ارائه شده در 
+\eqref{alg:shooting}
+ را برای حل مسئله بهینه‌سازی لاسو  در نظر بگیرید، آن‌گاه 
+دنباله‌ای از تکرار‌ها‌ی 
+$f_1$,$f_2$,...,$f_m$ 
+به مینیمم مبتنی بر مختصات  تابع هدف لاسو 
+%$h(\beta)$ 
+%در 
+%\eqref{6-27} 
+همگرا می‌شود وقتی که 
+$m\longrightarrow \infty$. 
+\begin{proof}
+رابطه زیر برقرار است:
+\begin{equation}
+\frac{1}{2}\norm{y-X\beta}_2^2+\lambda\norm{\beta}_1=\frac{1}{2}\norm{y_i-x_i\beta_i}_2^2+\lambda\abs{\beta_i}
++\lambda\norm{\beta^{(-i)}}_1 
+\label{6-30}
+\end{equation}
+که 
+$y_i$ 
+در 
+\eqref{6-29} 
+تعریف شده است. اگر 
+$\beta^*_i$ 
+ جواب مسئله بهینه‌سازی محدب 
+\eqref{6-28}
+باشد، بنابراین خواهیم داشت:
+\begin{equation}
+\frac{1}{2}\norm{y_i-x_i\beta^*_i}_2^2+\lambda\abs{\beta^*_i}
++\lambda\norm{\beta^{(-i)}}_1\leqslant\frac{1}{2}\norm{y_i-x_i\beta_i}_2^2+\lambda\abs{\beta_i}+\lambda\norm{\beta^{(-i)}}_1=h(\beta)
+\label{6-31}
+\end{equation}
+اگر 
+$\beta_{new}$ 
+بردار جدید به‌دست آمده توسط به روز رسانی 
+$i$ 
+امین مؤلفه 
+$\beta$ 
+توسط جای‌گزینی  
+$\beta^*_i$  
+باشد، می‌توان 
+\eqref{6-31} 
+را به صورت زیر باز‌نویسی نمود: 
+\begin{equation}
+h(\beta_{new})\leqslant h(\beta)
+\label{6-32}
+\end{equation} 
+بنابراین در هر تکرار در داخل حلقه‌ی 
+$(i=1,2,...,n)$ 
+تابع هدف کاهش می‌یابد و این نتیجه می‌دهد که 
+\begin{equation}
+f_{k+1}\leqslant f_k \qquad \textrm{برای هر k}
+\label{6-33}
+\end{equation}
+به علاوه 
+$f_k$ 
+از پایین به صفر محدود می‌شود. یعنی برای هر 
+$k$،
+$f_k\geqslant 0$ 
+می‌باشد. 
+فرض کنید 
+$\hat{f}$
+بزرگ‌ترین کران پایین دنباله 
+$\{f_k\}$
+باشد.  پس برای هر 
+$k$، 
+$\hat{f}\leqslant f_k$
+است.  با انتخاب هر
+$\varepsilon>0$ 
+پس 
+\begin{equation}
+f_k+\varepsilon>\hat{f}
+\label{6-34}
+\end{equation}
+هم‌چنین  
+$\hat{f}+\varepsilon$ 
+بزرگ‌ترین کران پایین نمی‌‌باشد. بنابراین 
+$n_0$
+وجود دارد به طوری که 
+\begin{equation}
+f_{n_0}<\hat{f}+\varepsilon
+\label{6-35}
+\end{equation}
+چون 
+$k>n_0$ 
+نتیجه می‌دهد 
+$f_k\leqslant f_{n_0}$. 
+پس می‌توان نتیجه گرفت که: 
+\begin{equation}
+f_k\leqslant f_{n_0}<\hat{f}+\varepsilon \qquad \textrm{اگر $k>n_0$ }
+\label{6-36}
+\end{equation}
+بنابراین برای هر 
+$k>n_0$ 
+نتیجه می‌شود:
+\begin{equation}
+\hat{f}-\varepsilon<f_k<\hat{f}+\varepsilon
+\label{6-37}
+\end{equation} 
+به عبارت دیگر دنباله 
+$\{f_k\}$
+به
+$\hat{f}$ 
+همگرا است.  اگر فرآیند فوق برای هر مؤلفه انجام شود
+ $\hat{f}$
+  مینیمم مبتنی بر مختصات 
+$h(\beta)$
+خواهد بود.
+\end{proof}
+\end{theorem}
+در قضیه فوق به همگرایی به سمت کمینه اشاره شد ولی مشخص نشد که کمینه نهایی، مینیمم سراسری است یا خیر. در قضیه بعد نشان داده می‌شود که کمینه به دست آمده، مینیمم سراسری $h(\beta)$
+است.
+\begin{theorem}\label{p6-4}
+فرض کنید 
+$\hat{\beta}$ 
+مینیمم  مبتنی بر مختصات 
+$h(\beta)$ 
+باشد، یعنی: 
+\begin{equation}
+h(\hat{\beta}+\delta_ie_i)\geqslant h(\hat{\beta})\quad \textrm{که$\delta_i\neq 0$}
+\label{6-38}
+\end{equation}
+که
+$e_i$
+برداری است که درایه‌ی 
+$i$
+ام آن برابر یک و بقیه درایه‌ها‌ی آن صفر می‌باشد. پس برای هر بردار
+$P$
+در همسایگی باز 
+$\hat{\beta}$
+نتیجه می‌شود: 
+\begin{equation}
+h(\hat{\beta}+P)\geqslant h(\hat{\beta})
+\label{6-39}
+\end{equation}
+ است، یعنی 
+$\hat{\beta}$ 
+یک مینیمم محلی از 
+$h(\beta)$ 
+ است. بنا به محدب بودن 
+ $h(\beta)$، 
+ $\hat{\beta}$
+ یک مینیمم سراسری نیز می‌باشد. 
+ \begin{proof}
+ یاد‌آوری می‌شود که تابع هدف  لاسو
+را می‌توان به صورت زیر نوشت: 
+\begin{equation*}
+h(\beta)=f(\beta)+g(\beta)
+\label{6-40}
+\end{equation*}
+که
+\begin{align}
+f(\beta)&=\frac{1}{2}\norm{y-X\beta}_2^2 \label{6-41}\\
+g(\beta)&=\lambda\norm{\beta}_1=\lambda \sum_{i=1}^p \abs{\beta_i} \label{6-42}
+\end{align}
+  می‌باشد، بنابراین  روابط زیر را داریم: 
+\begin{align}
+h(\hat{\beta}+P)&=f(\hat{\beta}+P)+g(\hat{\beta}+P)\label{6-43}\\
+&=f(\hat{\beta})+P^T\nabla f(\hat{\beta})+\frac{1}{2}P^TX^TXP+\lambda
+\sum_{j=1}^p \abs{\hat{\beta_j}+P_j}% \label{6-44}
+\nonumber\\
+&=f(\hat{\beta})+\lambda\sum_{j=1}^p \abs{\hat{\beta_j}}+P^T\nabla f(\hat{\beta})+\frac{1}{2}P^TX^TXP\nonumber\\&+\lambda
+\sum_{j=1}^p \abs{\hat{\beta_j}+P_j} -\lambda\sum_{j=1}^p \abs{\hat{\beta_j}}%\label{6-45}
+\nonumber\\
+&=f(\hat{\beta})+g(\hat{\beta})+P^T\nabla f(\hat{\beta})+\frac{1}{2}P^TX^TXP+\lambda
+\sum_{j=1}^p \abs{\hat{\beta_j}+P_j} -\lambda\sum_{j=1}^p \abs{\hat{\beta_j}}%\label{6-46}
+\nonumber\\
+&=h(\hat{\beta})+P^T\nabla f(\hat{\beta})+\frac{1}{2}P^TX^TXP+\lambda
+\sum_{j=1}^p \abs{\hat{\beta_j}+P_j} -\lambda\sum_{j=1}^p \abs{\hat{\beta_j}}\label{6-47}
+%&=h(\hat{\beta})+P^T\nabla f(\hat{\beta})+\frac{1}{2}P^TX^TXP+\lambda\sum^p_{\substack{j=1 \\
+%j\neq i}} \abs{\hat{\beta_j}}+\lambda \abs{\hat{\beta_i}+\delta_i}-\lambda\sum^p_{\substack{j=1 \\
+%j\neq i}} \abs{\hat{\beta_j}}-\lambda \abs{\hat{\beta_i}}
+\end{align}
+
+فرض کنیم در 
+\eqref{6-43}
+$P=\delta_ie_i$
+با 
+$\delta_i\neq0$ 
+باشد، لذا خواهیم داشت:
+%\begin{equation}
+%h(\hat{\beta}+\delta_ie_i)=h(\hat{\beta})+\delta_ie_i^T\nabla f(\hat{\beta})+\frac{1}{2}\delta^2_ie^T_iX^TXe_i+\lambda
+% \abs{\hat{\beta_i}+\delta_i} -\lambda \abs{\hat{\beta_i}}\label{6-49}
+%\end{equation} 
+\begin{align}
+h(\hat{\beta}+\delta_ie_i)&=h(\hat{\beta})+\delta_ie_i^T\nabla f(\hat{\beta})+\frac{1}{2}\delta^2_ie^T_iX^TXe_i +\lambda\sum^p_{\substack{j=1 \\
+j\neq i}} \abs{\hat{\beta_j}}\nonumber\\&+\lambda \abs{\hat{\beta_i}+\delta_i}-\lambda\sum^p_{\substack{j=1 \\
+j\neq i}} \abs{\hat{\beta_j}}-\lambda \abs{\hat{\beta_i}}\\
+&=h(\hat{\beta})+\delta_ie_i^T\nabla f(\hat{\beta})+\frac{1}{2}\delta^2_ie^T_iX^TXe_i+\lambda
+ \abs{\hat{\beta_i}+\delta_i} -\lambda \abs{\hat{\beta_i}}\label{6-49}
+\end{align}
+بنا به فرض
+$h(\hat{\beta}+\delta_ie_i)\geqslant h(\hat{\beta})$ 
+است. لذا
+\begin{equation}
+\delta_ie_i^T\nabla f(\hat{\beta})+\frac{1}{2}\delta^2_ie^T_iX^TXe_i+\lambda
+ \abs{\hat{\beta_i}+\delta_i} -\lambda \abs{\hat{\beta_i}}\geqslant 0
+ \label{6-50}
+\end{equation}
+ است. رابطه فوق برای همه‌ی 
+$ \delta_i $
+ برقرار است.
+ با انتخاب 
+ $\abs{\delta_i }$
+ به اندازه کافی کوچک می‌توان جمله‌ی 
+ $\frac{1}{2}\delta^2_ie^T_iX^TXe_i$
+ را به اندازه دلخواه به صفر نزدیک کرد. بنابراین
+  $\theta_i>0$
+ وجود دارد به طوری‌که برای همه‌ی 
+ $\delta_i \in (-\theta_i,\theta_i)$
+ رابطه‌ی زیر برقرار است.  
+ \begin{equation}
+ \delta_ie_i^T\nabla f(\hat{\beta})+\lambda
+  \abs{\hat{\beta_i}+\delta_i} -\lambda \abs{\hat{\beta_i}}\geqslant 0
+  \label{6-51}
+ \end{equation}
+ اکنون قرار می‌دهیم: 
+ \begin{equation}
+ P=\sum_{i=1}^n\delta_i e_i.
+ \label{6-52}
+ \end{equation}
+ از معادله 
+ \eqref{6-43}
+ نتیجه می‌شود: 
+ \begin{equation}
+ h(\hat{\beta}+P)=h(\hat{\beta})+\sum_{i=1}^n \delta_ie^T_i\nabla f(\hat{\beta})+\frac{1}{2}P^TX^TXP+\lambda
+ \sum_{i=1}^n \abs{\hat{\beta_i}+\delta_i} -\lambda\sum_{i=1}^n \abs{\hat{\beta_i}}
+ \label{6-53}
+ \end{equation}
+  با توجه به  رابطه
+ \eqref{6-51}
+ خواهیم داشت: 
+ \begin{equation}
+ \sum_{i=1}^n \delta_ie^T_i\nabla f(\hat{\beta})+\lambda
+  \sum_{i=1}^n\abs{\hat{\beta_i}+\delta_i} -\lambda\sum_{i=1}^n \abs{\hat{\beta_i}}\geqslant 0
+   \label{6-54}
+ \end{equation}
+ بنابراین از 
+  \eqref{6-53}
+  و
+   \eqref{6-54} 
+   نتیجه می‌شود: 
+   \begin{align}
+    h(\hat{\beta}+P)&=h(\hat{\beta})+\sum_{i=1}^n \delta_ie^T_i\nabla f(\hat{\beta})+\frac{1}{2}P^TX^TXP+\lambda
+    \sum_{i=1}^n \abs{\hat{\beta_i}+\delta_i} -\lambda\sum_{i=1}^n\abs{\hat{\beta_i}}
+    %\label{6-55}
+    \nonumber\\
+   & \geqslant h(\hat{\beta})+\frac{1}{2}P^TX^TXP
+    %\label{6-56}
+    \nonumber\\
+    &\geqslant h(\hat{\beta})\qquad \textrm{بنا به نیمه معین مثبت بودن $X^TX$} %\label{6-57}
+    \nonumber
+   \end{align} 
+   به عبارت دیگر یک همسایگی باز با 
+    $\delta_i \in (-\theta_i,\theta_i)$
+   که 
+   $\theta_i\geqslant0$
+   است پیدا شد به طوری‌که برای همه‌ی 
+   $P$ 
+    به فرم 
+ \eqref{6-52}، 
+     $h(\hat{\beta}+P)\geqslant h(\hat{\beta})$
+ است. این نتجه می‌دهد که 
+    $\hat{\beta}$
+    دقیقا یک مینیمم کننده محلی و بنا به قضیه
+\eqref{p5-6}
+یک مینیمم کننده سراسری 
+    $h(\beta)$
+    می‌باشد. 
+\end{proof}
+\end{theorem}
+\section{چگونگی انتخاب $\lambda$} 
+
+پارامتر منظم ساز 
+ \LTRfootnote{Regularization parameter}
+$l_1$
+برای لاسو
+را می‌توان با استفاده از اعتبار‌سنجی متقابل
+ \LTRfootnote{Cross validation}
+  انتخاب کرد. 
+به طور مختصر، داده‌های 
+$(X,y)$
+رادر نظر بگیرید،  به این منظور سطر‌های 
+$X,y$
+رابه 
+$\mathbf{k}$
+قسمت افراز
+ \LTRfootnote{Partition}
+  می‌کنند که 
+$\mathbf{k}$
+جفت داده-پاسخ ایجاد می‌کند:
+$(X_1,y_1),(X_2,y_2),...,(X_{\mathbf{k}},y_{\mathbf{k}})$.
+ فرض کنید 
+ $(X^{(-i)},y^{(-i)})$
+ زوج داده-پاسخی باشند که از حذف
+ $i$
+ امین قسمت 
+ $(X_i,y_i)$ 
+ از 
+ $(X,y)$ 
+ حاصل شده است، و 
+ $\beta_{lasso}^{(-i)}$ 
+ جواب لاسو به دست آمده برای 
+ $(X^{(-i)},y^{(-i)})$
+ باشد. و
+ $n_i$
+ تعداد نقاط داده در 
+ $i$
+ امین زوج داده-پاسخ 
+ $(X_i,y_i)$ 
+ باشد.
+ برای به دست آوردن 
+ $\lambda$ 
+ مقدار متوسط میانگین مربعات خطای اعتبارسنجی متقابل 
+  \LTRfootnote{Average cross validated mean squared error}
+ به صورت زیر تعریف می‌شود:
+ \begin{equation}
+\bar{CV}_{MSE}(\lambda)=\frac{1}{\mathbf{k}}\sum_{i=1}^{\mathbf{k}}\frac{1}{n_i}\norm{(y_i-X_i\beta_{lasso}^{(-i)})}_2^2
+ \end{equation}
+ با داشتن محدوده‌ی قابل قبول برای 
+ $\lambda$
+ ،مقدار بهینه 
+  $\lambda$ 
+  به صورت زیر محاسبه می‌شود.
+ \begin{equation}
+ \lambda^*=\arg \min_\lambda \bar{CV}_{MSE}(\lambda)\label{7-2}
+ \end{equation}
+ شکل 
+ \ref{fig:lambada}
+ فرآیند انتخاب 
+ $\lambda$ 
+ را برای یک مجموعه از داده‌ها نشان می‌دهد.
+ 
+\begin{figure}[t]
+\centering 
+\subfigure[]{ \label{fig:lambada2:asli}
+\includegraphics[width=1\linewidth]{images/figure2}}
+\subfigure[]{ \label{fig:lambada:asli}
+\includegraphics[width=0.40\linewidth]{images/figure1}}
+\label{fig:lambada}
+%\hspace{2mm}
+\caption{انتخاب  $\lambda$با روش اعتبار‌‌سنجی متقابل }
+\label{fig:lambada}
+\end{figure}

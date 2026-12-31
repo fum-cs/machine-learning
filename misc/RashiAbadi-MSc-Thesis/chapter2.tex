@@ -1,0 +1,827 @@
+% !TEX TS-program = XeLaTeX
+% !TeX root=main.tex
+\chapter{برش هوشمند تصویر براساس روش یادگیری}\label{Ch:2}
+ همان‌گونه که پیش از این اشاره شد، استخراج  پس‌زمینه
+\LTRfootnote{Background}
+  و  پیش زمینه 
+  \LTRfootnote{Foreground}
+  تصویر یکی از مسائل مهم پردازش تصویر است.  منظور از برش هوشمند تصویر 
+  %\LTRfootnote{Image matting} 
+ تخمین دقیق پیش‌زمینه در  تصویر و  ویدیو است. 
+   در فصل  
+  \ref{ch:1}
+  روش‌های مختلف مواجه با این مسئله ذکر شد، در این فصل به  بیان یکی از مشهور‌ترین روش‌ها در این حوزه با نام روش مبتنی بر یاد‌گیری خواهیم پرداخت.
+  
+در  شکل 
+\ref{fig:troll:asli1}
+یک عروسک را مشاهده می‌کنید،  هدف استخراج دقیق عروسک است.   تصویر 
+\ref{fig:troll:n}
+  خروجی حاصل از استخراج این عروسک با نرم افزار 
+\lr{Picture Cut Out}
+  را نشان می‌دهد که عدم کارایی آن کاملا مشخص است. شکل 
+  \ref{fig:troll:rig22}
+    خروجی حاصل از  روش برش هوشمند مبتنی بر یادگیری  را نمایش می‌دهد.
+\begin{figure}[h]
+\centering 
+\subfigure[تصویر اصلی]{ \label{fig:troll:asli1}
+\includegraphics[width=0.25\linewidth]{images/matting/data/input_lowres/troll_30}}
+\subfigure[خروجی با نرم‌افزار\lr{PictureCutOut  }]{\label{fig:troll:n}
+\includegraphics[width=0.23\linewidth]{images/matting/data/input_lowres/troll-PictureCutout}}
+\subfigure[خروجی روش برش هوشمند]{\label{fig:troll:rig22}
+\includegraphics[width=0.23\linewidth]{images/matting/data/input_lowres/troll_learningBasedOutput}}
+\label{fig:troll}
+\caption{خروجی حاصل ازنرم‌افزار\lr{Picture Cut Out} و روش مبتنی بر یاد‌گیری بر روی تصویر  عروسک}
+\end{figure}
+ در مقاله
+\cite{Zheng2009Learning}
+و
+\cite{Levin2006Closed}
+یک روش مبتنی بر یادگیری نیمه نظارتی ارائه شده است.
+ در روش‌های نیمه‌نظارتی
+\LTRfootnote{Semi-supervised}
+ در حالتی که قرار  است  تصویر به دو زیر مجموعه افراز شود،  کاربر قسمت‌هایی از هر دو زیر‌مجموعه  را  مشخص می‌کند و  الگوریتم مربوطه تصویر را  به دو  زیرمجموعه افراز می‌کند. 
+
+به طور مثال اگر هدف جدا‌سازی تصویر به دو قسمت شئ و زمینه باشد،  کاربر از طریق ایجاد یک نقشه سه‌گانه
+\LTRfootnote{Trimap}
+(ماسک)
+،  سیستم  را  آموزش می‌دهد.  ماسک به نحوی ایجاد می‌شود که برای نواحی از تصویر که مطمئناً متعلق به شئ هستند، سفید،  نواحی که متعلق به زمینه هستند،  سیاه و  نواحی دارای عدم قطعیت با  خاکستری  مشخص می‌شوند. 
+نقاط متناظر با نواحی سیاه و  سفید ماسک در  تصویر اصلی به  عنوان داده‌های  آموزشی در نظر گرفته می‌شوند و هدف این روش تخمین بر‌چسب سایر‌ نقاط  ( پیکسل‌های متناظر با نقاط خاکستری )  با  استفاده از این داده‌های آموزشی است.
+
+شکل 
+\ref{fig:arosak}
+تصویر ورودی نمونه، ماسک ایجاد شده توسط کاربر و  خروجی الگوریتم را  نشان می‌دهد. 
+
+\begin{figure}[h]
+\centering 
+\subfigure[تصویر اصلی]{ \label{fig:arosak:asli}
+\includegraphics[width=0.30\linewidth]{images/matting/data/input_lowres/troll_30}}
+%\hspace{2mm}
+\subfigure[ماسک]{ \label{fig:arosak:mask}
+\includegraphics[width=0.30\linewidth]{images/matting/data/trimap_lowres/Trimap1/troll}}
+\subfigure[خروجی ]{\label{fig:arosak:khoroji}
+\includegraphics[width=0.30\linewidth]{images/matting/data/input_lowres/troll_learningBasedOutput}}
+\caption{اجرای فرآیند نیمه‌نظارتی برش هوشمند بر روی تصویر عروسک  }
+\label{fig:arosak}
+\end{figure}
+عموما در مواجه با این مسئله فرض  می‌شود هر پیکسل ترکیب خطی از زمینه تصویر و شئ مورد نظر است.
+%دیجیتال 
+%$matting$
+%یک فرآیند استخراج شی پیش زمینه $F$  رابامیزان مشارکت 
+%$\alpha$
+%از تصویر دیجیتال  داده شده $I$
+%،ارائه می دهد.
+بنابراین فرض کنید تصویر $I$   ترکیب خطی از پیش زمینه $F$ و پس زمینه $B$  با ضریب مشارکت 
+$\alpha$ 
+باشد، یعنی :
+\begin{equation}
+I=\alpha F+(1-\alpha)B \label{c}
+\end{equation}
+که 
+$\alpha$ 
+در بازه صفر و یک است.  اگر در یک پیکسل مشخص 
+$\alpha$ 
+برابر یک یا صفر باشد پیکسل به صورت قطعی متعلق به شی یا زمینه خواهد بود، در غیر این صورت  ترکیبی  از پیش‌زمینه  و  پس‌زمینه می‌باشد. 
+%\begin{figure}[h]
+%\centering 
+%\subfigure[]{ \label{fig:arosak:MM}
+%\includegraphics[width=0.9\linewidth]{images/MM}}
+%\hspace{2mm}
+%\subfigure[]{ \label{fig:arosak:mask}
+%\includegraphics[width=0.30\linewidth]{images/learning/arosakmask}}
+%\subfigure[خروجی ]{\label{fig:arosak:khoroji}
+%\includegraphics[width=0.30\linewidth]{images/learning/arosakkhoroji}}
+%\caption{تصویر عروسک}
+%\label{fig:MM}
+%\end{figure}
+
+این فرآیند معمولا برای ترکیب به منظور خلق تصویر جدید به وسیله ترکیب خطی تصویر پیش زمینه استخراج شده و پس زمینه جدید با ضریب $\alpha$  به دست آمده، به کار گرفته می‌شود.
+%دیجیتال
+%$matting$
+ برش تصویر ابزاری مفید در ویرایش تصویر،  فیلم و  تولید تصویر متحرک و ... می‌باشد.
+
+با در دست داشتن یک تصویر تمام مقادیر 
+$\alpha$, $F$, $B$
+نامعلوم هستند و باید در هر پیکسل مقادیر‌شان مشخص شود.  اطلاعات موجود بردار سه بعدی 
+$I=(I_r,I_g,I_b)$
+در تصاویر رنگی 
+$RGB$
+و مقادیر نامشخص بردار‌ها‌ی سه‌بعدی 
+$\alpha$, $F$, $B$
+می‌باشند. 
+%\begin{figure}[h]
+%\centering 
+%\subfigure[تصویر اصلی]{ \label{fig:arosak:FF}
+%\includegraphics[width=0.9\linewidth]{images/FF}}
+%\hspace{2mm}
+%\subfigure[ماسک]{ \label{fig:arosak:mask}
+%\includegraphics[width=0.30\linewidth]{images/learning/arosakmask}}
+%\subfigure[خروجی ]{\label{fig:arosak:khoroji}
+%\includegraphics[width=0.30\linewidth]{images/learning/arosakkhoroji}}
+%\caption{تصویر عروسک}
+%\label{fig:arosak}
+%\end{figure}
+ لذا  مسئله %دیجیتال 
+% $matting$
+برش هوشمند ذاتا یک مسئله  فرو‌معین
+\LTRfootnote{ Under-constrained}
+ می‌باشد. 
+زیرا برای سه سطح تصاویر 
+\lr{RGB}
+داریم:
+\begin{align}
+I_r &= \alpha F_r +(1-\alpha) B_r \nonumber \\
+I_g&= \alpha F_g +(1-\alpha) B _g\label{cC}\\
+I_b&= \alpha F _b+(1-\alpha) B_b\nonumber
+\end{align}
+ بنابراین در هر پیکسل 7 مقدار مجهول باید از 3 مقدار معلوم به ‌‌دست آورده شوند. پس در معادلات 
+ \eqref{cC}
+ تعداد مجهولات 
+ $(\alpha,F,B)$
+ بیش‌تر از تعداد محدودیت‌ها است.
+همان‌گونه که در فصل پیش اشاره شد،  مسائل بد طرح
+ \LTRfootnote{Ill-posed}، 
+ عموما با افزودن اطلاعات و محدودیت‌های بیش‌تر، مورد بررسی قرار می‌گیرند.
+  در مسئله برش هوشمند تصویر اطلاعات  اضافی،  به وسیله نشان‌گذاری‌ها
+  \LTRfootnote{Scribbles}
+    یا نقشه سه‌گانه یعنی بر‌چسب گذاری بعضی پیکسل‌ها به عنوان قطعا پیش‌زمینه و برخی پیکسل‌ها به عنوان قطعا پس زمینه، عرضه می شوند.
+ یک تصویر ساده حتی با مقادیر مشخص 
+  $\alpha$
+  برای پیکسل‌های برچسب گذاری شده، هنوز هم بدطرح است، بنابراین چند محدودیت اضافی پیشنهاد می‌شود:
+  
+ برای مثال 
+ $F,B$
+ با یک سری از نزدیکترین  پیکسل‌ها‌ی مشخص‌شده‌ی  پیش‌زمینه و  پس‌زمینه، می‌توانند به خوبی برآورد شوند.
+
+ رنگ پیش‌زمینه و  پس‌زمینه به طور محلی  یکنواخت در  نظر گرفته  می‌شوند.
+ 
+ مقدار $\alpha$، به طور محلی پیوسته در نظر گرفته می‌شود.
+ 
+ برای  به ‌کارگیری اطلاعات اضافی و محدودیت‌ها برای حل مسئله‌ی برش 
+%  $matting$
+یک  عنصر مهم در تولید نتایج دقیق، چگونگی ارتباط بین مقادیر آلفا 
+% $matt$
+ و رنگ پیکسل‌های متناظرش  می‌باشد. برای سادگی این  ارتباط را رابطه آلفا-رنگ می‌نامیم.
+ 
+ مدل  آلفا-رنگ در نظر گرفته  شده، متعاقبا برای پیش‌بینی مقدار  $\alpha$ برای پیکسل‌ها‌ی بر چسب ‌گذاری ‌نشده،  به کار گرفته  می‌شود.
+ 
+
+\section{برآورد آلفا با یادگیری}
+%$matting$
+برش  هوشمند شامل $2$ وظیفه مهم است:  برآورد آلفا و  محاسبه رنگ پیش‌زمینه و   پس‌زمینه می‌باشد.
+فرض کنید تصویر  $I $  داده شده است، مجموعه   همه  پیکسل‌هایش را با
+ $ \Omega= \{1,...,n\}$
+ نشان ‌داده که $n$ تعداد کل پیکسل‌ها است. مجموعه پیکسل‌ها‌‌ی بر  چسب ‌گذاری ‌شده  با 
+ $ \Omega_{l}\subset \Omega$
+نمایش  می‌دهیم، که مقدار $\alpha$ برای آن‌ها معلوم است.  برآورد آلفا 
+ %$matt$
+  به عنوان محاسبه مقدار $\alpha$ برای مجموعه‌ای از پیکسل‌ها‌ی  نا‌معلوم ( برچسب گذاری نشده )
+  $ \Omega_{u} =\Omega -\Omega_{l} $
+  تعریف می‌شود،  که در آن $\Omega_{l}$ مجموعه پیکسل‌های بر چسب  ‌گذاری ‌شده، مرکب از 2 زیر‌مجموعه است: 
+  \begin{itemize}
+  \item
+$\Omega _{l}^{F}$
+برچسب گذاری شده به عنوان قطعا پیش‌زمینه که برای آن‌ها 
+$\alpha=1$
+ است.
+  \item
+ $\Omega _{l}^{B}$
+ برچسب گذاری شده به عنوان قطعا پس‌زمینه که برای آن‌ها  $\alpha=0
+$
+است.
+ \end{itemize}
+ که در تصویر 
+ \ref{fig:troll:mask2}، 
+ $\Omega _{l}^{F}$و
+ $\Omega _{l}^{B}$
+ به ترتیب با رنگ‌های سفید و  سیاه نشان ‌داده ‌شده ‌است.
+
+\begin{figure}[h]
+\centering 
+\includegraphics[width=0.4\linewidth]{images/image2/picturem}
+\caption{نقشه سه‌گانه}
+\label{fig:troll:mask2}
+\end{figure} 
+ هرپیکسل  
+ $i\in\Omega$ 
+  به عنوان یک نقطه داده تعبیر می‌شود که با 
+ $ x_i\in R^d$
+ نمایش داده ‌‌می‌شود. 
+  $x_i $ 
+ می‌تواند همان 
+ $I_i$
+ یا سایر ویژگی‌ها‌ی به ‌دست  آمده برای پیکسل 
+  $i$
+ باشد.
+ 
+ در این بخش 
+  $x_i=I_i$
+ در نظر گرفته ‌می‌شود، که همان شدت رنگ  خاکستری پیکسل 
+% $(d=1)$
+ یا یک بردار مرکب از مولفه رنگ 
+% $RGB$
+ برای تصاویر رنگی  
+% $d=3$
+ است.
+
+ مسئله یادگیری می‌تواند به صورت زیر فرمول‌بندی  شود:
+ 
+ مجموعه نقاط 
+ $\chi\subseteq R^d$ 
+ که 
+ $\chi=\{x_i\}_{i\in \Omega}$
+ مفروض‌اند و
+ $\{\alpha_i\}_{i\in \Omega_l}$, 
+ مقادیر آلفا برای داده‌های بر چسب ‌گذاری  ‌شده 
+  $\chi_l=\{x_i\}_{i\in \Omega_l}$
+  می‌باشد.
+  هدف محاسبه دقیق مقدار آلفا 
+  $\{\alpha_i\}_{i \in \Omega_u}$
+  برای داده‌های برچسب  ‌گذاری ‌نشده ،
+  $\Omega_u=\Omega-\Omega_l$
+  ،  از  روش یادگیری است.
+  
+  \section{برآورد آلفا با یادگیری محلی
+   %\LTRfootnote{Local learning}
+    }
+  روش برش هوشمند 
+  براساس یادگیری محلی
+  \LTRfootnote{Local learning}
+    یک مدل آلفا- رنگ را برای هر پیکسل در تصویر فقط براساس نزدیک‌ترین پیکسل‌ها که تصور می‌شود بیش‌ترین ارتباط را دارند، ارائه می‌دهد\cite{Zheng2009Learning}.
+ 
+% همانند روش یاد‌گیری محلی در یاد‌گیری ماشین، یادگیری محلی دربرآورد آلفا 
+ % $matt$
+ %نیز می‌تواند از ساختاری از<سطح شدت تصویر
+    %\LTRfootnote{Image intensity surface}
+%  > شکل گرفته،به وسیله رنگ  پیکسل‌های تصویر برشبکه‌های منظم استفاده کند.
+  %توجه داشته باشید که درمسئله 
+  %$matting$
+ % پیکسل‌های مجاور براساس فاصله اقلیدسی بین پیکسل‌ها در شبکه‌های منظم
+   % \LTRfootnote{Regular lattice}
+  %  از تصویر ، تعیین می شوند که متفاوت از نیمه نظارت سراسری است.
+    
+ سپس برآورد آلفا با این فرض که مقدار آلفای هر پیکسل ترکیب خطی از  مقدار آلفا‌ی پیکسل‌های مجاورش است،  فرمول‌بندی می‌شود.  اکنون تعیین ضرایب ترکیب خطی با فرآیند یادگیری محلی براساس مدل خطی آلفا-رنگ  را شرح می‌دهیم.
+ \subsection{برآورد آلفا با به‌کار‌گیری رگرسیون ساده 
+ % $matt$
+ }\label{xi}
+ در برآورد  آلفا 
+% $matt$
+ با یادگیری محلی، برای هر  پیکسل 
+ $i\in \Omega$،
+ فرض می‌شود که مقدار
+ $\alpha_i$،
+ می‌تواند به وسیله ترکیب خطی از مقادیر آلفای پیکسل‌های مجاورش،
+ $\{\alpha _i \}_{i \in N_i}$ ،
+ پیش‌بینی شود. که 
+  $N_i\subseteq \Omega $،
+  پیکسل‌های مجاور پیکسل $i$ ام می‌باشند و  معمولا پیکسل‌های موجود در یک  پنجره محلی 
+  $7\times 7$، 
+  به مبدا $i$ به عنوان همسایه‌ها‌ی ‌پیکسل $i$ ام  انتخاب می‌شود.  سپس مقدار 
+  $\alpha$ 
+  برای همه پیکسل‌ها از طریق  کمینه‌سازی تابع هزینه درجه دوم ، به طور هم‌‌زمان برآورد می‌شود.
+  
+  
+  
+  فرض کنیم
+$N_i=\{T_1,...,T_m\} $
+مجموعه همسایگی پیکسل $i$ و
+$\pmb{\alpha}_i=[\alpha_{T1},...,\alpha_{Tj},...,\alpha_{Tm}] $
+بردار مقادیر آلفای  $N_i$ باشد که 
+$T_j \in N_i$.
+اگر
+      $f_i=[f_{iT_1},..., f_{iT_j},...,f_{iT_m}]$
+        برای نمایش بردار ضرایب ترکیب خطی در نظر گرفته  شود، آن‌گاه ترکیب خطی ضرایب برای پیکسل $i$،  را می‌توان به صورت زیر نوشت:
+ \begin{equation}
+ \alpha_i=f_i^T \pmb{\alpha}_i \label{d}
+ \end{equation}
+ همچنین می‌توان 
+ $\alpha_i$
+ درمعادله 
+ \eqref{d}
+ را به صورت ترکیب خطی از مقادیر آلفای تمام پیکسل‌ها بازنویسی  کرد.
+ 
+ اگر مقادیر آلفای همه پیکسل‌ها با بردار 
+ $ \pmb{\alpha}=[\ \alpha_1,...,\alpha_n ]\ $
+ و ضرایب  با
+ $ \xi_i=[\ f_{i1},...,f_{in}  ]\ $
+ نمایش داده ‌شوند،  آن‌گاه 
+\begin{equation}
+\alpha_i=\xi_i^T \pmb{\alpha}  \label{e}
+\end{equation}
+با تعریف ماتریس جدید
+$F$
+به صورت 
+$F=[\ \xi_1,...,\xi_n]\ _{\{\xi_i\}_{i \in \Omega}}$
+معادله 
+\eqref{d}
+را می‌توان به صورت 
+\begin{equation}
+\pmb{\alpha}=F^T  \pmb{\alpha} \label{e}
+\end{equation}
+باز‌نویسی‌ نمود.
+اگر $ F $  معلوم باشد، 
+ $\alpha$
+از طریق کمینه‌سازی تابع درجه دوم زیر برآورد می‌شود:
+\begin{equation}
+%\displaystyle{\text{\lr{arg min}}\atop  \alpha} 
+%{\text{\lr{arg min}}}
+\arg\min_\alpha
+\quad h(\alpha)=  \norm{ \pmb{\alpha} - F^T\pmb{\alpha} } ^2+c  \norm{  \pmb{\alpha}_l-\pmb{\alpha}_l^*  } ^2 \label{f} 
+\end{equation}
+
+که در آن 
+$\alpha_l^*$
+برچسب از قبل مشخص برای داده‌های آموزشی است (نواحی سیاه و سفید در تصویر آموزشی) و 
+$\alpha_l$
+تخمین همین نقاط در $\alpha$ کمینه است.
+ $C$
+را ماتریس  قطری 
+$n\times n$ 
+در نظر گرفته که  $j$ امین عنصر قطری مقدار ثابت  $c$  را اختیار ‌می‌کند اگر 
+$j \in \Omega_l$
+باشد و  بقیه عناصر قطری صفر می‌باشند. 
+اگر بردار 
+$\alpha^*$
+به طول $n$ در نظر‌ گرفته‌  شود، که  $j$ امین عنصر آن مقدار معلوم 
+$\alpha_j $
+باشد;اگر 
+$j \in \Omega_l$،
+می‌توان معادله 
+\eqref{f}
+را به صورت زیر فرمول‌بندی نمود:
+\begin{equation}
+\arg \min _{\alpha \in {\Real^n} } \quad  h(\alpha)= \pmb{\alpha}^T(I_n-F)(I_n-F)^T \pmb{\alpha}+(\pmb{\alpha}-\pmb{\alpha}^*)^T C(\pmb{\alpha}-\pmb{\alpha}^*)\label{g} 
+\end{equation}
+که 
+$I_n$
+ماتریس همانی 
+$n\times n$
+می‌باشد. 
+ با مشتق‌گیری نسبت به 
+$\alpha $
+و برابر صفر قرار‌دادن آن داریم:
+\begin{align}
+\frac{\partial{h(\alpha)}}{\partial {\alpha}}&=0\nonumber\\
+\frac{\partial{h(\alpha)}}{\partial {\alpha}}&=(I_n-F)(I_n-F)^T\alpha+(I_n-F)(I_n-F)^T\alpha+C(\pmb{\alpha}-\pmb{\alpha}^*)+C^T(\pmb{\alpha}-\pmb{\alpha}^*)\nonumber
+\end{align}
+ماتریس
+$C$
+یک ماتریس قطری است،  لذا
+$C=C^T$
+می‌باشد.  بنابراین
+\begin{align}
+\frac{\partial{h(\alpha)}}{\partial {\alpha}}&=2(I_n-F)(I_n-F)^T\alpha+2C(\pmb{\alpha}-\pmb{\alpha}^*)=0\nonumber\\
+&\big((I_n-F)(I_n-F)^T+C\big)\alpha=C\pmb{\alpha}^*\nonumber\\
+&\Rightarrow \pmb{\alpha}=((I_n-F)(I_n-F)^T+C)^{-1}C \pmb{\alpha}^* \label{h}
+\end{align}
+
+%\begin{equation}
+%\pmb{\alpha}=((I_n-F)(I_n-F)^T+C)^{-1}C \pmb{\alpha}^* \label{h}
+%\end{equation}
+اگر ضرایب ترکیب خطی در معادله
+\eqref{d}
+معلوم باشند. مقدار 
+$\alpha $ 
+برآورد می‌شود.
+
+  حال برای تعیین ضرایب ترکیب خطی در معادله
+\eqref{d}
+به صورت زیر عمل می‌کنیم:
+
+ برای بردار معلوم 
+$x$
+،$\acute{x}=[\ x^T		1 ]\ ^T$
+قرار می‌دهیم  و سپس یک مدل خطی آلفا-رنگ به صورت زیر در نظر می‌گیریم:
+\begin{equation}
+\alpha=x^T\beta+\beta_0=\acute{x}^T
+ \begin{bmatrix}
+ \beta \\
+ \beta_0
+ \end{bmatrix}
+ \label{K}
+\end{equation}
+که 
+$ \beta=[\ \beta_1,...,\beta_d]\ $
+و
+$ \beta_0 $
+ضرایب مدل هستند.
+      %برای 
+%$ i\in \Omega$،
+%$ N_i $ و 
+%$a_i=[\ \alpha_{T1},...,\alpha_{Tm} ]\ $
+%وشکل جدید نمایش 
+با فرض 
+$ X_i=[\ \acute{x}_{T1},...,\acute{x}_{Tm} ]\ $
+   که یک ماتریس
+$m\times(d+1)$
+است،  می‌توان با روش رگرسیون ساده، برآوردی از 
+$\beta_0$ 
+و
+$\beta$
+را توسط حل مسئله بهینه‌سازی درجه دوم زیر به دست‌ آورد:
+\begin{equation}
+ \arg \min_{\beta,\beta_0} \quad	\norm{\pmb{\alpha}_i- X_i
+\begin{bmatrix}
+\beta \\
+\beta_0
+\end{bmatrix}
+} ^2 \label{reg} 
+\end{equation}
+که با مشتق گیری از رابطه‌ی 
+\eqref{reg} 
+ و برابر صفر قرار دادن آن بر‌آوردی از 
+ $\beta_0$ 
+ و
+ $\beta$
+ به صورت زیر حاصل می‌شود:
+ \begin{equation}
+ \begin{bmatrix}
+ \hat{ \beta} \\
+  \hat {\beta_0}
+  \end{bmatrix}
+    =(X_i^T X_i)^{-1} X_i^T \pmb{\alpha}_i
+ %   = X_i^T(X_i X_i^T+ \lambda_r I)^{-1} \mathbf{a_i}
+  \label{reg2}         
+ \end{equation}
+ با جای‌گذاری معادله‌ی 
+ \eqref{reg2}
+ در معادله‌ی
+ \eqref{K}
+ رابطه‌ی زیر حاصل می‌شود:
+ \begin{equation}
+ \alpha_i=\acute{x}_i^T(X_i ^TX_i)^{-1} X_i^T\pmb{\alpha}_i\label{mmm}
+ \end{equation}
+ از طرفی بنا به معادله‌ی 
+  \eqref{d}،
+  $ \alpha_i=f_i^T \pmb{\alpha}_i$
+  می‌باشد. لذا با مقایسه‌ی دو معادله‌ی 
+  \eqref{d}
+  و
+   \eqref{mmm} ، 
+ $f_i$
+ در معادله
+ \eqref{d}
+ به صورت زیر حاصل می‌شود، که مستقل از 
+$\{\alpha _j \}_{j \in N_i}$  
+بوده و فقط به 
+$\{X_j\}_{j\in N_i}$
+وابسته می‌باشد.
+ \begin{equation}
+ f_i= X_i(X_i^TX_i)^{-1}\acute{x}_i
+ \label{n}
+ \end{equation}
+  حال با معلوم شدن این ضرایب ترکیب خطی، آلفای پیکسل‌های تصویر به راحتی قابل محاسبه می‌باشد.
+  
+  با توجه به بد‌طرح بودن مسئله، ماتریس 
+ $(X_i^TX_i)$
+ معکوس‌ناپذیر یا بد‌مقیاس است که موجب  برآورد نادقیق آلفا می‌گردد.
+ 
+ در بخش بعد نتایج حاصل از پیاده‌سازی این روش  را  بر روی تصاویر مختلف نشان خواهیم داد.
+ 
+  \subsection{برآورد آلفا با به ‌کار‌گیری رگرسیون ریج 
+ % $matt$
+ }
+در این قسمت نیز مشابه قسمت قبل عمل کرده با این تفاوت که این‌بار با به ‌کار‌گیری روش رگرسیون ریج، بر‌آوردی از
+$\beta_0$ 
+و
+$\beta$
+را توسط حل مسئله بهینه سازی درجه دوم زیر به دست‌ می‌آوریم
+\cite{Zheng2009Learning}:
+\begin{equation}
+ \arg \min_{\beta,\beta_0} \quad	\norm{\pmb{\alpha}_i- X_i
+\begin{bmatrix}
+\beta \\
+\beta_0
+\end{bmatrix}
+} ^2 +\lambda_r
+\begin{bmatrix}
+\beta \\
+\beta_0
+\end{bmatrix}
+^T
+\begin{bmatrix}
+\beta \\
+\beta_0
+\end{bmatrix}\label{T} 
+\end{equation}
+%که 
+%$\lambda_r$
+%یک پارامتر است که 0.1 قرار داده می شود.
+%  
+جواب بهینه‌ی معادله 
+\eqref{T}
+ بنا به روابط 
+ \eqref{e2-5}
+ و
+ \eqref{duall}
+ براساس نمایش اصلی و دوگان به صورت زیر حاصل می‌شوند:
+\begin{align}
+%\begin{equation}
+\begin{bmatrix}
+\hat{ \beta} \\
+ \hat {\beta_0}
+ \end{bmatrix}
+  & =(X_i^T X_i+ \lambda_r I)^{-1} X_i^T \pmb{\alpha}\qquad\textrm{جواب حاصل از نمایش اصلی} \\
+&= X_i^T(X_i X_i^T+ \lambda_r I)^{-1} \pmb{\alpha}\qquad\textrm{جواب حاصل از نمایش دوگان}
+ \label{M}         
+%\end{equation}
+\end{align}
+با جای‌گذاری معادله 
+\eqref{M}
+در معادله
+\eqref{K}، 
+رابطه‌ی زیر حاصل می‌شود: 
+\begin {equation}
+\alpha_i=\acute{x}_i^TX_i^T(X_i X_i^T+ \lambda_r I)^{-1} \pmb{\alpha}_i\label{mm}
+\end{equation}
+ از طرفی بنا به معادله‌ی 
+  \eqref{d}،
+  $ \alpha_i=f_i^T \pmb{\alpha}_i$
+  می‌باشد. با مقایسه‌ی  دو  معادله 
+\eqref{d}
+و
+\eqref{mm}, 
+$f_i$
+در معادله
+\eqref{d}
+به صورت زیر حاصل می‌شود که مستقل از 
+$\{\alpha _j \}_{j \in N_i}$  
+بوده و فقط به 
+$\{X_j\}_{j\in N_i}$
+وابسته می‌باشد.
+\begin{equation}
+f_i=(X_iX_i^T+\lambda_r I_{(m)})^{-1} X_i\acute{x}_i
+\label{n}
+\end{equation}
+ حال با معلوم شدن این ضرایب ترکیب خطی، آلفای پیکسل‌های تصویر به راحتی قابل محاسبه می‌باشد.
+
+ شکل 
+ \ref{fig:plant}
+ و
+ \ref{fig:troll}
+نتایج حاصل از پیاده‌سازی این دو روش  را با نرم‌افزار 
+ \lr{Matlab}
+ بر روی تصاویر
+ \ref{fig:troll:asli}
+ و
+ \ref{fig:plant:asli}
+ نشان می‌دهد.
+% مشاهده می‌شود در روش رگرسیون معمولی ماتریس حاصل معکوس‌نا‌پذیر یا بد‌مقیاس بوده و باعث ایجاد خروجی‌ها‌ی نادقیق می‌شود.
+ 
+ با مقایسه خروجی‌ها‌ی حاصل از اجرای این دو روش بر روی این تصاویر  مشاهده می‌شود خروجی حاصل از روش رگرسیون   ریج دقیق‌تر از خروجی حاصل از روش رگرسیون ساده  می‌باشد. 
+ 
+%\begin{figure}[t]
+%\centering 
+%\subfigure[تصویر اصلی]{ \label{fig:hadis:asli}
+%\includegraphics[width=.23\textwidth]{../../MATLAB/learningBasedMatting/data/input_lowres/hadis}}
+%\hspace{2mm}
+%\subfigure[ماسک]{ \label{fig:hadis:mask}
+%\includegraphics[width=.23\textwidth]{../../MATLAB/learningBasedMatting/data/input_lowres/hadis_mask2}}
+%\subfigure[خروجی با روش رگرسیون ریج]{\label{fig:hadis:rig}
+%\includegraphics[width=.23\textwidth]{../../MATLAB/learningBasedMatting/data/input_lowres/hadis_hair}}
+%\subfigure[خروجی با روش رگرسیون ]{\label{fig:hadis:rig}
+%\includegraphics[width=0.23\linewidth]{images/output/hadis_t1_Reg}}
+%\caption{تصویر حدیثه}
+%\label{fig:hadis}
+%\end{figure}
+
+\begin{figure}
+\centering 
+\subfigure[تصویر اصلی]{ \label{fig:troll:asli}
+\includegraphics[width=0.23\linewidth]{images/input/troll_30}}
+%\hspace{2mm}
+\subfigure[ماسک]{ \label{fig:troll:mask}
+\includegraphics[width=0.23\linewidth]{images/mask/troll_30}}
+\subfigure[خروجی با روش رگرسیون معمولی ]{\label{fig:troll:rig}
+\includegraphics[width=0.23\linewidth]{images/output/troll_30_t1_Reg}}
+\subfigure[خروجی با روش رگرسیون ریج]{\label{fig:troll:rig}
+\includegraphics[width=0.23\linewidth]{images/output/troll_Reg_ridg}}
+\caption{خروجی حاصل از برش هوشمند تصویر براساس   روش یاد‌گیری با به کار‌گیری رگرسیون ساده و رگرسیون ریج بر روی تصویر عروسک }
+\label{fig:troll}
+\end{figure}
+\begin{figure}
+\centering 
+\subfigure[تصویر اصلی]{ \label{fig:plant:asli}
+\includegraphics[width=0.23\linewidth]{images/input/plant}}
+%\hspace{2mm}
+\subfigure[ماسک]{ \label{fig:plant:mask}
+\includegraphics[width=0.23\linewidth]{images/mask/plant}}
+\subfigure[ خروجی با روش رگرسیون معمولی ]{\label{fig:plant:rig}
+\includegraphics[width=0.23\linewidth]{images/output/plant_t1_Reg}}
+\subfigure[خروجی با روش رگرسیون ریج]{\label{fig:plant:Reg_ridg}
+\includegraphics[width=0.23\linewidth]{images/output/plant_t1_RigReg}}
+\caption{خروجی حاصل از برش هوشمند تصویر براساس روش  یاد‌گیری با به کار‌گیری رگرسیون ساده و رگرسیون ریج بر روی تصویر گیاه }
+\label{fig:plant}
+\end{figure}
+\subsection{برآورد آلفا با به‌کار‌گیری تکنیک کرنل}
+مدل خطی آلفا-رنگ در معادله 
+ \eqref{K}
+می‌تواند با استفاده از تکنیک کرنل 
+%$trick$
+با جای‌گزین ‌کردن 
+$x \in {\Real^d}$
+با بردار ترکیب
+$\phi(x) \in {\Real^p}$
+که
+$\phi$
+یک نگاشت غیر‌خطی است، به صورت غیر‌خطی بسط داده  ‌می‌شود. معمولا‍ 
+$p>d$
+و مدل غیر‌‌خطی در فضای با بعد پایین‌تر می‌تواند با یک مدل خطی در فضای با بعد بالا‌تر تعریف شود. همان‌گونه که در زیر نشان داده ‌شده ‌است:
+\begin{equation}
+\alpha=\phi(x)^T\beta+\beta_0
+\label{p}
+\end{equation}
+که بر‌خلاف معادله
+\eqref{K}،
+$\beta=[\ \beta_1,...\beta_p ]\ ^T$  و
+$\phi(x)=[\ \phi_1(x),...,\phi_p(x)]\ ^T$
+می‌باشد.
+با تکنیک کرنل 
+%$trick$، 
+فقط کافی است حاصل‌ضرب ‌داخلی هر دو بردار معلوم 
+$x'_i$و$x'_j$
+در معادله  
+\eqref{n}، 
+با مقدار تابع کرنل 
+$k(x'_i,x'_j)$ 
+جایگزین شود. 
+ 
+ فرض کنید
+ \begin{equation}
+\mathbf{k_i}=[\ k(x'_{T1},x'_{i}) ,...,k(x'_{Tm},x'_{i})]\ ^T
+\label{q}
+ \end{equation}
+ و
+\begin{equation}
+\mathbf{K_i}=\left[\begin{array}{ccccccc}
+k(x'_{T1},x'_{T1}) &  \ldots & k(x'_{T1},x'_{Tm}) \\
+\vdots & \vdots & \vdots \\
+k(x'_{Tn},x'_{T1}) &  \ldots & k(x'_{Tn},x'_{Tm}) \end{array}\right]
+\label{r}
+\end{equation}
+باشد، آنگاه 
+$f_i$
+بر‌اساس مدل غیر‌خطی به صورت زیر حاصل می‌شود:
+\begin{equation}
+f_i=(\mathbf{K_i}+\lambda_r I_{(m)})^{-1}\mathbf{k_i}
+\label{t}
+\end{equation}
+که هم‌چنان فقط به 
+$x_i$و
+$\{x_j\}_{j \in {N_i}}$ ، 
+وابسته است. 
+
+مقدار تابع ‌کرنل می‌تواند به عنوان پیش‌پردازش برای بر‌آورد آلفا محاسبه شود.
+ معمولا  از کرنل گاوسین
+  \LTRfootnote{Gaussian kernel}
+ که  به صورت زیر تعریف می‌شود:
+\begin{equation*}
+k(x'_i,x'_j)=exp(\frac{1}{\vartheta} \norm{x'_i-x'_j}^2 )
+\end{equation*}
+ استفاده می‌کنیم که در آن  پارامتر
+$\vartheta$
+مقدار واریانس تصویر خاکستری تصویر ‌داده ‌شده،  ‌می‌‌باشد.
+
+\section{برآورد آلفا با یاد‌گیری سراسری}
+یاد‌گیری سراسری 
+  \LTRfootnote{Global learning}
+در بر‌آورد آلفا، 
+%$\alpha matt$، 
+بر‌آورد مقدار آلفای پیکسل‌های مجهول با یک مدل سراسری آلفا-رنگ 
+%$trained$ 
+آموزش یافته   از برخی پیکسل‌های بر‌چسب ‌گذاری انتخابی،  می‌باشد. 
+پیکسل‌های انتخاب شده نزدیک‌‌تر به پیکسل‌های مجهول می‌تواند نقش مؤثر‌تر‌ی در بر‌آورد آلفا
+%$\alpha matt$، 
+ داشته باشند. این کار به ویژه برای نمونه‌هایی که نقشه سه‌گانه آن‌ها فراهم است و  ناحیه مجهول کم‌عرض (نازک‌تر)است،  مناسب است. 
+برای هر پیکسل مجهول دو زیر‌مجموعه،  انتخاب کرده و آن‌ها را برای
+%$traine$
+ یاد‌گیری مدل سراسری آلفا - رنگ به ‌کار ‌رفته در روش رگرسیون ریج وزن‌دهی ‌شده،  وزن‌‌دهی می‌کنند. 
+
+برای انتخاب زیر‌مجموعه‌هایی از پیکسل‌های بر‌چسب ‌گذاری ‌شده،  ابتدا دو زیر‌مجموعه 
+$Q_l^F  \subseteq \Omega_l^F$
+و
+$Q_l^B  \subseteq  \Omega_l^B$
+را انتخاب می‌کنند که برای هر پیکسل
+$j$
+، 
+$D_j < D_{th}$
+می‌باشد که
+$D_j$
+،
+میانگین کوتاهترین فاصله اقلیدسی از 
+$j$
+،
+برای پیکسل‌های موجود در
+$\Omega_u$، 
+در شبکه‌های منظم است. و 
+$D_{th}$ 
+فاصله آستانه‌ای است. 
+
+برای هر پیکسل مجهول 
+$i$
+، دو زیر‌مجموعه 
+$Q_l^{F'} \subset Q_l^F$
+و
+$Q_l^{B'} \subset Q_l^B$ 
+را انتخاب می‌کنند که پیکسل‌های موجود در آن کوتاهترین فاصله را نسبت به پیکسل $i$ دارند،  و هر دو مجموعه دارای تعداد پیکسل‌های یکسان باشند. (مثلا 80 پیکسل ). 
+
+$D_{th}$ 
+به صورت زیر تعیین می‌شود:
+$D_{th}= \frac{(\gamma_d \abs{\Omega_u})}{\abs{\Omega }}+\sqrt{2}$
+که
+$\gamma_d$ 
+یک ثابت است و به طور تجربی 
+$\gamma_d=1.2$
+قرار داده ‌می‌شود،  و  طوری طراحی شده که هنگامی ‌که ناحیه مجهول ضخیم‌تر است،  بزرگ‌تر است و  بیش‌تر پیکسل‌های بر‌چسب ‌گذاری ‌شده  مجاور پیکسل مورد بر‌آورد، می‌توانند انتخاب شوند.  در غیر این صورت کوچک‌تر است و  بیش‌تر پیکسل‌های بر‌چسب ‌گذاری ‌شده با فاصله (دور‌تر) می‌توانند انتخاب شوند. 
+%توجه داشته ‌باشید که 
+%$D_{th}$
+%با فاصله نسبت به ناحیه مجهول به ‌جای پیکسلی که می‌خواهد بر‌آورد شود،  تعیین می‌شود. 
+یک مثال در شکل 
+\ref{fig:girl}
+نشان ‌داده ‌شده ‌است. 
+\begin{figure}
+\centering 
+\subfigure[تصویر اصلی]{ \label{fig:girl:asli}
+\includegraphics[width=0.20\linewidth]{images/fig/figg1}}
+%\hspace{2mm}
+\subfigure[ماسک]{ \label{fig:girl:mask}
+\includegraphics[width=0.20\linewidth]{images/fig/figg2}}
+\subfigure[زیرمجموعه‌ها‌ی انتخاب شده از هرناحیه]{\label{fig:girl:rig}
+\includegraphics[width=0.21\linewidth]{images/fig/figg3}}
+\subfigure[آلفای حاصل  ]{\label{fig:girl:rig}
+\includegraphics[width=0.20\linewidth]{images/fig/figg4}}
+\subfigure[برشی از الفا]{ \label{fig:girl:alpha}
+\includegraphics[width=0.20\linewidth]{images/fig/figg5}}
+\caption{نمونه‌ای از برش هوشمند براساس روش یاد‌گیری سراسری }
+\label{fig:girl}
+\end{figure}
+
+برای هر پیکسل 
+$j$
+در زیر‌مجموعه‌های 
+$Q_l^{B'}$ و
+$Q_l^{F'}$
+،
+وزن به صورت 
+$W_j=\frac{1}{(D_j)^{\gamma_w}}$
+تنظیم می‌شود که
+$\gamma_w=0.25$
+یک ثابت است که به طور تجربی تعیین می‌شود. 
+به علاوه یک ماتریس قطری 
+$W_{Q_i}$
+با مقادیر وزن پیکسل‌ها‌ی موجود در
+$Q_l^{F'}\bigcup Q_l^{B'}$ 
+ایجاد می‌کنند که یک ماتریس 
+$t \times t$
+است،  که
+$t=\abs{Q_l^{F'}\bigcup Q_l^{B'} }$ 
+می‌باشد. 
+
+روش رگرسیون ریج وزن‌دهی‌شده 
+\cite{NBERw0011}
+برای 
+%$train$
+آموزش مدل سراسری به کار گرفته ‌می‌شود. 
+مطابق با روش یاد‌گیری محلی،  ابتدا نتایج را برای مدل خطی آلفا - رنگ ارائه می‌دهند،  سپس آن را برای نمونه غیر‌خطی بسط می‌دهند. 
+
+$\mathbf{\alpha_{Q_i}}$
+برای مشخص کردن بردار تر‌کیب مقادیر آلفای پیکسل‌ها‌ی موجود در 
+$Q_l^{F'}\bigcup Q_l^{B'}$ 
+و
+$X_{Q_i}$ 
+ برای معرفی ماتریس ایجاد شده مشابه 
+ $X_i$ 
+ در قسمت 
+ \ref{xi}
+ می‌باشد،  اما با مقادیر معلوم پیکسل‌ها در
+ $Q_l^{F'}\bigcup Q_l^{b'}$ 
+،  به ‌جای 
+ $N_i$ 
+ تعریف می‌شوند. 
+ با روش استقرا ریا‌ضی برای یاد‌گیری محلی،  برای هر پیکسل 
+ $i\in \Omega_u$
+ مقدار آلفا با مدل خطی به صورت زیر بر‌آورد می‌شود:
+ \begin{equation}
+ \alpha_i=x'_iX_{Q_i}^TW_{Q_i}(W_{Q_i}X_{Q_i}X_{Q_i}^T W_{Q_i}+\lambda_rI_{(t)})\mathbf{\alpha}_{Q_i} 
+ \end{equation}
+ 
+ با بسط دادن مدل خطی به مدل غیر‌خطی با استفاده از تکنیک  کرنل مقدار آلفا به صورت زیر بر‌آورد می‌شود: 
+ \begin{equation}
+  \alpha_i=k_{Q_i}^TW_{Q_i}(W_{Q_i}\mathbf{K}_{Q_i} W_{Q_i}+\lambda_rI_{(t)})\mathbf{\alpha}_{Q_i} 
+ \end{equation}
+
+که 
+$k_{Q_i}$
+مشابه 
+$\mathbf{k_i}$ 
+در معادله 
+\eqref{q}
+و 
+$\mathbf{K}_{Q_i}$
+مشابه 
+$\mathbf{K}_i$
+در معادله 
+\eqref{r}
+اما با مقادیر معلوم پیکسل‌ها در 
+$Q_l^{F'}\bigcup Q_l^{b'}$ 
+ایجاد می‌شوند. 
+هم‌چنین از تابع کرنل مشابه تابع کرنل تعریف شده در یاد‌گیری محلی استفاده می‌شود.

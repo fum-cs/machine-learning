@@ -1,0 +1,171 @@
+% !TEX TS-program = XeLaTeX
+% !TeX root=main.tex
+\chapter{روش‌ پیشنهادی }\label{ch:4}
+\section{آشکارسازی بهتر شریان‌های  کرونری قلب با  یاد‌گیری نیمه‌نظارتی ‌خودکار}
+تخمین درست میزان گرفتگی شریان‌های کرونری اهمیت به‌سزایی در تشخیص  و   درمان  بیماری‌های قلبی  دارد.  تصاویر  آنژیوگرافی  مرتبط  با  این شریان‌ها  عموماً  به  نحوی  هستند  که  در  برخی  نواحی  رگ‌ها  به  خوبی  مشهود  نیستند.  در  این  فصل با  استفاده  از  روشی که در فصل 
+\ref{Ch:2}
+بیان شد، آشکارسازی بهتر شریان‌ها انجام شده است.
+
+به این منظور  ابتدا با یک روش خودکار قسمت‌هایی از تصویر که به احتمال زیاد متعلق به شریان‌های قلب هستند و همچنین آن نواحی که به احتمال زیاد متعلق به شریان‌های قلب نیستند،  شناسایی می‌شوند.  سپس تعیین تعلق نواحی باقیمانده تصویر به هر یک از دو دسته شریان یا غیر آن با استفاده از نواحی شناسایی شده مرحله قبل ، به عنوان داده‌های آموزشی، به عهده‌ی تابع هدف  
+\eqref{f} 
+می‌باشد.
+نتایج آزمایشات انجام شده کارایی روش مورد استفاده را نشان داده است.
+ 
+شکل
+\ref{fig:rag}
+یک نمونه از تصاویر آنژیوگرافی و خروجی این روش را نمایش می‌دهد.
+\begin{figure}[]
+\centering 
+\subfigure[تصویر اصلی]{ \label{fig:c:asli}
+\includegraphics[width=0.23\linewidth]{images/image2/CoronaryAngiogram03c.jpg}}
+\hspace{38mm}
+\subfigure[ خروجی روش برش هوشمند ]{
+\includegraphics[width=0.23\linewidth]{images/image2/CoronaryAngiogram03c_mate}}\caption{نمونه‌ای از تصاویر آنژیوگرافی و نمایش خروجی حاصل از روش برش هوشمند بااستفاده از نقشه‌ سه‌گانه پیشنهادی}
+\label{fig:rag}
+\end{figure}
+
+
+\section{ایجاد نقشه‌ی سه‌گانه خودکار}\label{sec2}
+
+هدف اصلی نقشه سه‌گانه مشخص‌کردن 
+$\alpha^*$
+در رابطه 
+\eqref{f} 
+است.  هر چه تخمین نقاط  آموزشی دقیق‌تر باشد،  آلفای حاصل از کمینه‌سازی رابطه 
+\eqref{f} 
+دقیق تر خواهد بود.
+در روش‌های معمول مورد استفاده در برش هوشمند،  نقشه سه‌گانه به صورت دستی ایجاد می‌شود.  از آنجا که ایجاد دستی چنین ماسکی برای تصاویر شریان‌های کرونری  کار سختی می‌باشد،  در این بخش  شیوه خودکاری برای تخمین آن بیان شده و کارایی آن در شناسایی شریان‌های کرونری و  بهبود دادن تصویر اصلی نشان ‌داده ‌شده‌ است.
+
+مراحل   زیر  را برای  تولید نقشه سه‌گانه خودکار  پیشنهاد می‌کنیم:
+\begin{itemize}
+\item
+ابتدا  برای ایجاد بهبود  نسبی  اولیه روی تصویر، یک روش افزایش کنتراست روی تصویر  اعمال می‌کنیم تا  تقطیع تصویر بهتری داشته ‌باشیم.
+\item
+برای مشخص ‌کردن نواحی از تصویر اصلی که متعلق به شریان‌های کرونری هستند،  با توجه به این‌که شریان‌های کرونری در تصاویر آنژیوگرافی از شدت روشنایی بیشتری برخور‌دارند، کافی ‌است یک حد آستانه مناسب که آن را 
+$\theta_1$
+می‌نامیم در نظر بگیریم.  استفاده از حد آستانه برای دو‌‌بخشی ‌کردن تصویر روشی معمول در تقطیع تصویر است
+\cite{Gonzalez02book}.
+که ما در این قسمت دو حد آستانه مختلف 
+$\theta_1$,$\theta_2$
+را روی تصویر اعمال نموده‌‌ایم.
+
+شکل
+\ref{fig:c:t1Im} 
+تصویر آستانه‌گذاری شده با حد آستانه 
+$\theta_1=0.7$
+را نمایش می‌دهد که علاوه بر رگ‌ها  نواحی دیگری از تصویر را نیز شامل شده است.  
+
+شکل
+\ref{fig:c:t2Im} 
+تصویر آستانه‌گذاری شده   با  حد آستانه 
+$\theta_2=0.85$
+را نمایش می‌دهد که با خطای کمتری فقط رگ‌ها را نمایش  می‌دهد.
+
+به دلیل وجود  نواحی دیگری به جز شریان‌های کرونری که آن‌ها هم روشن هستند (مانند استخوان های قفسه سینه و ستون فقرات) ، استفاده از این شیوه و یا نسخه‌های محلی آن خروجی مناسبی را باعث نخواهد ‌شد.
+\item
+در مرحله بعد برای ایجاد ناحیه‌ی خاکستری در نقشه سه‌گانه ،  اتساع  یافته تصویر آستانه‌گذاری شده با حد آستانه 
+$\theta_1$
+را ایجاد می‌کنیم. 
+\item
+ سپس تفاضل تصویر
+ \ref{fig:c:t2Im}
+ ‌و
+ \ref{fig:c:dt1Im}
+ را به عنوان ناحیه خاکستری در نظرمی‌گیریم. 
+\item
+سرانجام از ترکیب تصویر 
+ \ref{fig:c:t1Im}
+ و
+ \ref{fig:c:diff}
+  نقشه سه‌گانه خودکار حاصل  می‌شود.
+\end{itemize} 
+   
+  شکل 
+  \ref{fig:input1} 
+  و
+  \ref{fig:input2} 
+  مراحل تولید نقشه سه‌گانه خودکار را نمایش می‌دهند.
+ 
+\begin{figure}[t]
+\centering 
+\subfigure[تصویر ورودی]{ \label{fig:c:asli}
+\includegraphics[width=0.23\linewidth]{images/image2/CoronaryAngiogram03c}}
+%\hspace{2mm}
+\subfigure[افزایش کنتراست تصویر ورودی ]{ \label{fig:c:adapthisteq}
+\includegraphics[width=0.23\linewidth]{images/image2/CoronaryAngiogram03_adapthisteq}}
+\centering 
+\subfigure[تصویر آستانه گذاری شده با حد آستانه $\theta_1$]{ \label{fig:c:t1Im}
+\includegraphics[width=0.23\linewidth]{images/image2/outputs/CoronaryAngiogram03_t1Im}}
+%\hspace{2mm}
+\subfigure[تصویر آستانه گذاری شده با حد آستانه $\theta_2$]{ \label{fig:c:t2Im}
+\includegraphics[width=0.23\linewidth]{images/image2/outputs/CoronaryAngiogram03_t2Im}}
+\caption{مراحل تولید نقشه‌‌ی سه‌گانه خودکار متناظر با تصویر شریان‌های  کرونری }
+\label{fig:input1}
+\end{figure}
+\begin{figure}[t]
+\centering \subfigure[اتساع یافته تصویر آستانه گذاری شده با حد آستانه $\theta_1$]{ \label{fig:c:dt1Im}
+\includegraphics[width=0.23\linewidth]{images/image2/outputs/CoronaryAngiogram03_dt1Im}}
+\subfigure[تفاضل تصاویر\ref{fig:c:t2Im}و\ref{fig:c:dt1Im}]{ \label{fig:c:diff}
+\includegraphics[width=0.23\linewidth]{images/image2/outputs/CoronaryAngiogram03_diffIm}}
+\centering 
+\subfigure[ ترکیب تصاویر\ref{fig:c:t2Im} و \ref{fig:c:diff} (ایجاد نقشه سه‌گانه خودکار)]{ \label{fig:c:Enh1}
+\includegraphics[width=0.23\linewidth]{images/image2/CoronaryAngiogram03_mask}}
+\caption{ادامه مراحل تولید نقشه‌‌ی سه‌گانه خودکار متناظر با تصویر شریان‌های  کرونری}
+\label{fig:input2}
+\end{figure}
+\section{پیاده‌سازی روش }
+تصویر  
+\ref{fig:c:asli}
+را به عنوان تصویر ورودی و نقشه سه‌گانه  تولید ‌شده به صورت خودکار (شکل 
+\ref{fig:c:Enh1}
+) به عنوان 
+$\alpha^*$
+در رابطه 
+\eqref{g}
+قرار ‌می‌دهیم  و 
+$\alpha$
+بهینه  را محاسبه می‌کنیم.
+
+\begin{figure}[h]
+\centering 
+\subfigure[آلفای بدست آمده از کمینه سازی]{\label{fig:output1} 
+\includegraphics[width=0.23\linewidth]{images/image2/CoronaryAngiogram03c_mate}}
+\hspace{2mm}
+\subfigure[ تصویر بهبود یافته ]{\label{fig:output2}
+\includegraphics[width=0.23\linewidth]{images/image2/CoronaryAngiogram03c_Enh}}
+\caption{خروجی روش برش هوشمند بر روی عروق کرونری }
+\label{fig:output}
+\end{figure}
+تصویر
+\ref{fig:output1}
+آلفای محاسبه ‌شده را نشان  می‌دهد.
+ترکیب آلفای به‌دست ‌آمده و  تصویر ورودی، تصویر 
+\ref{fig:output2}
+است،  که نمایش بهتر رگ‌ها در آن مشهود  است. 
+\begin{figure}
+\centering 
+\subfigure[ برشی از تصویر ورودی]{
+\includegraphics[width=0.23\linewidth]{images/image2/CoronaryAngiogram03c_crop}}
+\hspace{2mm}
+\subfigure[   برش متناظر از تصویر بهبود یافته]{
+\includegraphics[width=0.23\linewidth]{images/image2/CoronaryAngiogram03c_EnhCrop}}
+\centering 
+\subfigure[برش متناظر از نقشه سه‌گانه خودکار]{ \label{fig:c:Enh}
+\includegraphics[width=0.25\linewidth]{images/image2/CoronaryAngiogram03_maskCrop}}
+\label{fig:c:EnhB}
+\caption{ نمایش بهتر نتایج حاصل از روش برش هوشمند برای تصاویر آنژیوگرافی قلب }
+\label{fig5-4}
+\end{figure}
+برای مقایسه بهتر قسمتی از تصویر ورودی و  تصویر بهبود ‌یافته  را  بزرگ‌تر ‌کرده و  در  شکل
+\ref{fig5-4}
+نمایش داده‌ایم.
+ناحیه متناظر با  این قسمت در تصویر آلفا با یک کادر در میانه تصویر نشان داده ‌شده ‌است. اگر به نقشه سه‌گانه  دقت  شود مشاهده خواهید ‌کرد که این رگ جزو داده‌های آموزشی نبوده ‌است و   آشکار‌سازی آن نتیجه فرآیند بهینه‌سازی
+\eqref{f}
+ بوده  است. 
+
+مشهود بودن بهتر رگ‌ها در برخی موارد و من‌جمله رگی که در آخرین تصویر با یک فلش نمایانده ‌شده ‌ است،   کاملا  واضح  است.
+ادعا نمی‌شود که روش مورد استفاده در این بخش به تنهایی برای امر آشکارسازی رگ‌های قلب کفایت می‌کند؛  بلکه نظر به خروجی‌های مناسب  آن،  می‌تواند در کنار سایر روش‌های مورد استفاده در این حوزه به بهبود نتیجه کلی کمک  نماید.
+ 
+
+
+

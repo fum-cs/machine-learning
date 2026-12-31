@@ -1,0 +1,1008 @@
+% !TEX TS-program = XeLaTeX
+% !TeX root=main.tex
+
+\chapter{استفاده از فرم بسته برای برش تصاویر }\label{ch:3}
+
+در این قسمت روش رسیدن به یک جواب 
+ فرم بسته
+ برای به دست آوردن ضریب آلفا از رابطه‌ی
+ \eqref{c}
+ ارائه می‌شود
+   \cite{Levin2006Closed}.
+  برای روشن شدن مطلب، ابتدا یافتن یک جواب 
+  فرم بسته 
+  مسئله  تخمین آلفا  برای تصاویر خاکستری  را توضیح می‌دهیم.  سپس این جواب‌ها برای تصاویر رنگی تعمیم خواهیم  داد. 
+  \section{تصاویر خاکستری}\label{s3-1}
+  یادآوری می‌شود  هر پیکسل ترکیب خطی از زمینه تصویر و  شئ مورد نظر است،  یعنی 
+\begin{equation}
+I=\alpha F+(1-\alpha)B \label{cS}
+\end{equation}
+که 
+$\alpha$  
+در بازه صفر و  یک است.  
+  
+  همان‌گونه که ذکر شد برای حل مسئله برش  برخی فرضیات معمول بر 
+  $F$, $B$, $\alpha$ 
+  مورد نیاز است. 
+   برای رسیدن به جواب برای ناحیه مجهول فرض می شود 
+   $F$, $B$,
+   هر دو روی پنجره کوچکی اطراف هر پیکسل تقریبا ثابت هستند. 
+   
+   این  فرض که 
+   $F$, $B$ 
+   به طور موضعی هموار است به این معنی نیست که تصویر ورودی
+   $(I)$ 
+   به طور موضعی هموار است زیرا ناپیوستگی در 
+   $\alpha$ 
+   می‌تواند ناپیوستگی در 
+    $I$ 
+    را  نتیجه دهد. 
+%    این فرض که تا اندازه‌ای در قسمت 
+%    \ref{s3-2}
+%    تخفیف داده می‌شود،
+  فرض این که 
+   $F$, $B$,
+   هر دو روی پنجره کوچکی اطراف هر پیکسل تقریبا ثابت هستند، اجازه می‌دهد تا رابطه‌ی
+    \eqref{cS}
+    را به صورت زیر بازنویسی کرده و 
+    $\alpha$ 
+    به عنوان یک تابع خطی از تصویر 
+   $I$ 
+  به صورت زیر در نظر گرفته شود.
+  \begin{equation}
+  \alpha_i=aI_i+b \label{e3-2}\quad \forall i\in w
+  \end{equation}
+  
+  که در آن 
+  $a$,$b$ 
+  به صورت زیر حاصل می‌شود:
+  بنا به رابطه‌ی
+  \eqref{cS}
+  برای هر پیکسل 
+  $i$ 
+  در پنجره‌ی 
+  $w$ 
+  رابطه‌ی زیر برقرار است:
+  $$I_i=\alpha_i F_i+(1-\alpha_i)B_i$$ 
+  \begin{align}
+  \Rightarrow  &\alpha_i(F_i-B_i)=I_i-B_i\nonumber\\
+   \Rightarrow &\alpha_i=\frac{1}{F_i-B_i}I_i+\frac{-B_i}{F_i-B_i} \nonumber
+  \end{align}
+  لذا 
+  $a=\frac{1}{F_i-B_i}$,  \hspace{5mm}  
+  $b=\frac{-B_i}{F_i-B_i}$  
+   می‌باشد.
+   
+   هدف پیدا کردن 
+   $\alpha$,$a$,$b$ 
+   و  مینیمم‌سازی تابع هزینه زیر است. 
+   \begin{equation}
+   J(\alpha,a,b)=\sum_{k\in{ I}}(\sum_{i \in w_k}(\alpha_i-a_kI_i-b_k)^2+\varepsilon a_k^2) \label{e3-3}
+   \end{equation}
+   که 
+   $w_k$  
+   پنجره کوچکی اطراف پیکسل 
+   $k$ 
+   می‌باشد.
+   
+   تابع هزینه بالا شامل یک عبارت منظم‌سازی بر 
+   $a$
+    می‌باشد.  یک دلیل افزودن این عبارت پایداری عددی
+    \LTRfootnote{Numerical stability}
+      است. 
+    برای مثال اگر تصویر در 
+   $k$ 
+   امین پنجره ثابت باشد،
+ $a_k $
+ و
+ $b_k$ 
+ نمی‌تواند بدون داشتن یک دانش پیشین به صورت منحصر به فرد مشخص شوند. همچنین مینیمم کردن  نرم
+  $a$
+ باعث پیدا شدن مقادیر آلفای هموار‌تر خواهد شد.  
+( زیرا 
+ $a_k=0$
+ به این معنا است که 
+  $\alpha$
+  سراسر پنجره 
+    $k$ 
+    ام ثابت است.
+ )
+ 
+ در عمل به طور نمونه از پنجره‌های 
+ $3\times 3 $ 
+ پیکسل استفاده می‌شود.  چون اطراف هر پیکسل یک پنجره قرار داده می‌شود؛  پنجره‌ها‌ی 
+ $w_k$
+ در رابطه‌ی 
+ \eqref{e3-3}
+ هم‌پوشانی دارند. 
+  این ویژگی است که انتقال و توسعه اطلاعات بین دو پیکسل مجاور را ممکن می‌سازد.
+ تابع هزینه بالا نسبت به
+ $\alpha$,$a$,$b$ 
+ درجه دوم است.  برای تصویری با 
+ $N$
+ پیکسل شامل 
+ $3N$
+ مجهول می‌باشد. 
+ 
+ خوشبختانه همانگونه که در قضیه بعد نشان می‌دهیم ،  ممکن است 
+ $a$,$b$ 
+ در رابطه‌ی 
+ \eqref{e3-3} 
+ نادیده گرفته شود و تابع هزینه فقط با 
+ $N$ 
+ مجهول باقی بماند.
+ \begin{theorem}\label{t3-1}
+ فرض کنید 
+ $J(\alpha)$ 
+ به صورت زیر تعریف شود: 
+ $$ J(\alpha)=min_{a,b} J(\alpha,a,b)$$
+ آن‌گاه 
+ 
+\begin{equation}
+ J(\alpha)=\alpha ^TL \alpha
+ \label{e3-4}
+\end{equation}
+می‌باشد.
+که 
+$L$
+یک ماتریس 
+$N\times N$ 
+است که 
+$(i,j)$
+امین درایه‌ی آن به صورت زیر است:
+\begin{equation}
+\sum_{k \mid (i,j)\in w_k}(\delta_{ij}-\frac{1}{\abs{w_k}}(1+\frac{1}{\frac{\varepsilon}{\abs{w_k}}+\sigma_k^2}(I_i-\mu_k)(I_j-\mu_k))
+ \label{e3-5}
+\end{equation}
+که در آن 
+$\delta_{ij}$
+دلتای کرونیکر
+\LTRfootnote{Kronecker delta}
+  و
+$\mu_k$,$ \sigma_k^2 $
+به ترتیب میانگین
+\LTRfootnote{Mean}
+ و  واریانس
+ \LTRfootnote{Variance}
+   شدت روشنایی
+   \LTRfootnote{Intensities}
+     پیکسل‌ها‌ی پنجره‌ی 
+$w_k$
+حول پیکسل 
+$k$
+و
+$\abs{w_k}$
+تعداد پیکسل‌ها‌ی این پنجره است.
+
+
+\begin{proof}
+ رابطه‌ی 
+ \eqref{e3-3}
+ را می‌توان به صورت زیر بازنویسی کرد:
+\begin{align}
+ J(\alpha,a,b)&=\sum_{k\in{ I}}(\sum_{i \in w_k}(\alpha_i-a_kI_i-b_k)^2+(\sqrt{\varepsilon} a_k+0b_k)^2) \nonumber\\ 
+ &=\sum_{k\in{ I}}\norm {\underbrace{-\alpha_i+
+ \begin{bmatrix}
+ a_k \\
+ b_k
+ \end{bmatrix}
+ \begin{bmatrix}
+ I_i&1
+ \end{bmatrix}}_{i\in w_k}
+ +
+  \begin{bmatrix}
+  a_k \\
+  b_k
+  \end{bmatrix}
+  \begin{bmatrix}
+  \sqrt{\varepsilon}&0
+  \end{bmatrix}}^2 \label{e3-5_1}
+\end{align}
+   ماتریس 
+   $G_k$
+   را یک ماتریس 
+   $(\abs{w_k}+1)\times2$ 
+   در نظر می‌گیریم که برای هر 
+  $ i\in w_k$،
+  $G_k$ 
+  شامل یک سطر به صورت 
+   $\begin{bmatrix}
+   I_i&1
+   \end{bmatrix}$
+   و سطر آخر آن به صورت 
+  $ \begin{bmatrix}
+     \sqrt{\varepsilon}&0
+     \end{bmatrix}$
+     است. 
+     
+     و
+     $\bar{\alpha}_k$
+     را برداری 
+     $(\abs{w_k}+1)\times1$
+     درنظر گرفته که مؤلفه‌هایش 
+     $\alpha_i$
+و آخرین مؤلفه آن صفر است.
+
+لذا رابطه‌ی 
+\eqref{e3-5_1}  
+را می‌توان به صورت زیر نمایش داد:
+\begin{equation}
+J(\alpha,a,b)=\sum_{k\in I}\norm{G_k
+\begin{bmatrix}
+ a_k \\
+ b_k
+ \end{bmatrix}-\bar{\alpha}_k
+}^2
+\label{e3-6}
+\end{equation}
+برای 
+ $\alpha$
+ داده شده،  فرض کنید 
+ $(a_k^*,b_k^*)$
+ زوج بهینه داخل هر پنجره 
+،  یک جواب برای مسئله کم‌ترین مربعات 
+\LTRfootnote{Least squares problem}
+ باشد:
+ 
+ \begin{align}
+ (a_k^*,b_k^*)&=\arg \min \norm{G_k
+ \begin{bmatrix}
+  a_k \\
+  b_k
+  \end{bmatrix}-\bar{\alpha}_k
+ }^2
+ %\label{e3-7}
+\nonumber\\
+ &= (G_k^TG_k)^{-1}G_k^T\bar{\alpha}_k \label{e3-8}
+ \end{align}
+ با جای‌گذاری رابطه‌ی 
+ \eqref{e3-8}
+در رابطه‌ی
+\eqref{e3-6}
+داریم :
+\begin{align}
+J(\alpha)&=\min _{a,b}J(\alpha,a,b) \nonumber\\
+&=\sum_k J(\alpha,a_k^*,b_k^*)\nonumber\\
+&=\sum_{k\in I}\norm{G_k
+\begin{bmatrix}
+ a_k^* \\
+ b_k^*
+ \end{bmatrix}-\bar{\alpha}_k
+}^2 \nonumber\\
+&=\sum_k\norm{G_k(G_k^TG_k)^{-1}G_k^T\bar{\alpha}_k-\bar{\alpha}_k}^2\nonumber\\
+&=\sum_k \norm{(I-G_k(G_k^TG_k)^{-1}G_k^T)(-\bar{\alpha}_k)}^2\label{e3-81}
+\end{align} 
+   حال 
+   \begin{equation}
+   \bar{G}_k=I-G_k(G_k^TG_k)^{-1}G_k^T \label{eg}
+   \end{equation}
+   قرار می‌دهیم و رابطه‌ی 
+   \eqref{e3-81}
+   به صورت زیر حاصل می‌شود:
+   \begin{equation*}
+   J(\alpha)=\sum_k \norm{\bar{G}_k\bar{\alpha}_k}^2\label{e3-8-1}
+   \end{equation*}
+   که آن را به صورت زیر بسط می‌دهیم:
+     \begin{align}
+      J(\alpha)&=\sum_k (\bar{G}_k\bar{\alpha}_k)^T(\bar{G}_k\bar{\alpha}_k)\label{e3-8-2}\nonumber\\
+      &=\sum_k \bar{\alpha_k}^T\bar{G}_k^T\bar{G}_k\bar{\alpha_k}^T \nonumber
+     \end{align}
+      
+      ماتریس  
+      $\bar{G}_k^T\bar{G}_k$
+      به صورت زیرحاصل می‌شود:
+%\begin{align}
+%\bar{G}_k^T\bar{G}_k&=\bigg(I-G_k(G_k^TG_k)^{-1}G_k^T\bigg)^T\bigg(I-G_k(G_k^TG_k)^{-1}G_k^T\bigg)\nonumber\\
+%&=I-G_k(G_k^TG_k)^{-1}G_k^T-\bigg( G_k(G_k^TG_k)^{-1}G_k^T\bigg)^T+\bigg( G_k(G_k^TG_k)^{-1}G_k^T\bigg)^TG_k(G_k^TG_k)^{-1}G_k^T\nonumber\\
+%&=I-G_k(G_k^TG_k)^{-1}G_k^T-( G_k(G_k^TG_k)^{-1}G_k^T)+\bigg( G_k(G_k^TG_k)^{-1}G_k^T\bigg)G_k(G_k^TG_k)^{-1}G_k^T\nonumber\\
+%&=I-2( G_k(G_k^TG_k)^{-1}G_k^T)+( G_k(G_k^TG_k)^{-1}G_k^T)^2\nonumber\\
+%&=\bigg( I-( G_k(G_k^TG_k)^{-1}G_k^T) \bigg)^2
+%\end{align}      
+\begin{align}
+\bar{G}_k^T\bar{G}_k&=\bigg(I-G_k(G_k^TG_k)^{-1}G_k^T\bigg)^T\bigg(I-G_k(G_k^TG_k)^{-1}G_k^T\bigg)\nonumber\\
+&=\bigg(I-G_k(G_k^TG_k)^{-1}G_k^T\bigg)\bigg(I-G_k(G_k^TG_k)^{-1}G_k^T\bigg)\nonumber\\
+&=I-G_k(G_k^TG_k)^{-1}G_k^T-( G_k(G_k^TG_k)^{-1}G_k^T)+\bigg( G_k(G_k^TG_k)^{-1}G_k^T\bigg)G_k(G_k^TG_k)^{-1}G_k^T\nonumber\\
+&=I-2( G_k(G_k^TG_k)^{-1}G_k^T)+( G_k(G_k^TG_k)^{-1}G_k^T)\nonumber\\
+&=\bigg( I-( G_k(G_k^TG_k)^{-1}G_k^T) \bigg)\nonumber\\
+&=\bar{G}_k %\label{dddd}
+\end{align}
+لذا  بنا به معادله
+\eqref{eg}%\eqref{dddd}
+خواهیم داشت:
+\begin{equation}
+   \bar{G}_k^T\bar{G}_k=\bar{G}_k=I-G_k(G_k^TG_k)^{-1}G_k^T \label{eg2}
+   \end{equation}
+      با  بسط دادن  معادله 
+      \eqref{eg2}
+   و   انجام عملیات جبری بیش‌تر و با توجه به این‌که
+   $\mu_k$,$ \sigma_k^2 $
+به ترتیب میانگین
+%\LTRfootnote{Mean}
+ و  واریانس
+ %\LTRfootnote{Variance}
+   شدت روشنایی
+   %\LTRfootnote{Intensities}
+     پیکسل‌ها‌ی  موجود در پنجره‌ی 
+$w_k$
+حول پیکسل 
+$k$
+به صورت  زیر   تعریف می‌شوند
+\cite{behbodian1386amar}:
+   \begin{align}
+   \mu_k&=\frac{\sum_{i\in w_k}I_i}{\abs{w_k}}\label{main}\\
+   %\sigma_k^2&=\bar{I^2}-\bar{I}^2\nonumber
+   \sigma_k^2&=\frac{\sum_{i\in w_k}I_i^2}{\abs{w_k}}-\big( \frac{\sum_{i\in w_k}I_i}{\abs{w_k}}\big)^2\label{var}
+   \end{align}
+  $(i,j)$ 
+      امین عنصر از 
+      $\bar{G}_k^T\bar{G}_k$
+      به صورت زیر حاصل می‌شود:
+      \begin{equation}
+      (\delta_{ij}-\frac{1}{\abs{w_k}}(1+\frac{1}{\frac{\varepsilon}{\abs{w_k}}+\sigma_k^2}(I_i-\mu_k)(I_j-\mu_k))\label{lll}
+ \end{equation}    
+ با جمع بستن رابطه فوق روی هر پیکسل 
+ $k$
+ حکم نتیجه می‌شود.
+
+%عملیات جبری را با  فرض این که پنجره 
+% $w_k$
+%شامل تنها دو پیکسل باشد،
+%انجام داده‌ایم. پیوست 
+%\eqref{app:1:1}
+%را ملاحظه فرمایید. 
+ \end{proof}
+ \end{theorem}
+ یک روش دیگر اثبات این قضیه در پیوست 
+\eqref{app:1:2}
+%\ref{App:App1}
+آورده شده است.
+ \section{تصاویر رنگی }\label{s3-2}
+ یک روش ساده برای به کارگیری تابع هزینه برای تصاویر رنگی،  به کار‌گیری تابع هزینه سطح خاکستری 
+ \LTRfootnote{Gray level}
+ برای هر کانال به صورت  جدا‌گانه
+ \LTRfootnote{Channel separately}
+  می‌باشد.
+ 
+ مجددا می‌توان مدل خطی 
+ \eqref{e3-2} 
+ را با مدل خطی زیر 
+% $4D$
+ جایگزین کرد. 
+ \begin{equation}
+ \alpha_i\approx \sum_c a^cI_i^c+b \qquad \forall i\in w\label{e3-9}
+\end{equation}
+
+که 
+$c$
+نمایانگر کانال‌های رنگی می‌باشد.
+ مزیت این مدل خطی ترکیب شده این است که فرض قبلی را که 
+ $F$,$B$
+  روی هر پنجره ثابت باشند را تخفیف می‌دهد. در عوض همان‌طور که در پایین نشان داده می‌شود کافی است فرض شود که در هر پنجره کوچک هر کدام از 
+   $F$,$B$
+   ترکیب خطی از دو رنگ می‌باشد.
+   
+   به عبارت دیگر مقدار  
+   $F_i$ 
+   در هر پنجره کوچک  روی یک خط واحد  در فضای رنگ 
+   \lr{RGB}
+   قرار می‌‌‌‌‌گیرد: 
+\begin{equation}  
+F_i=\beta_iF_1+(1-\beta_i)F_2\label{colorline}
+\end{equation}
+  به طور مشابه این فرض برای مقدار پس‌زمینه 
+  $B_i$
+  نیز صادق می‌باشد.
+  
+  \begin{theorem}
+  اگر رنگ پیش‌زمینه و  پس‌زمینه در هر پنجره در مدل خطی رنگ
+\eqref{colorline}
+صدق کند می‌توان نشان داد:
+  
+  \begin{equation*}
+ \alpha_i=\sum_c a^cI_i^c+b \qquad \forall i\in w\label{e3-9-1} 
+  \end{equation*}
+$c$
+نشان‌دهنده‌ی کانال‌های رنگ می‌باشد.
+  \begin{proof}
+   همان‌طور که گفته شد در تصاویر رنگی فرض می‌شود در هر پنجره ‌کوچک  رنگ هر کدام از 
+     $F$
+و
+$B$
+     ترکیب خطی از دو  رنگ باشد یعنی:
+     
+\begin{align}
+  F_i^c&=\beta_i^fF_1^c+(1-\beta_i^f)F_2^c  \nonumber\\
+  B_i^c&=\beta_i^bB_1^C+(1-\beta_i^b)B_2^c\nonumber
+\end{align}  
+که 
+$F_1$,$F_2$,$B_1$,$B_2$
+روی هر پنجره کوچک ثابت هستند.
+
+با جای‌گذاری روابط بالا در معاله 
+\eqref{cS} 
+روابط زیر حاصل می‌شوند:
+\begin{align}
+I_i^c&=\alpha_iF_i^c+(1-\alpha_i)B_i^c\nonumber\\
+&=\alpha_i \bigg(\beta_i^fF_1^c+(1-\beta_i^f)F_2^c \bigg)+(1-\alpha_i)\bigg(\beta_i^bB_1^C+(1-\beta_i^b)B_2^c \bigg)\nonumber\\
+&=\alpha_i\beta_i^fF_1^c+\alpha_iF_2^c-\alpha_i\beta_i^fF_2^c+\beta_i^bB_1^c+B_2^c-\beta_i^bB_2^c-\alpha_i\beta_i^bB_1^c-\alpha_iB_2^c+\alpha_i\beta_i^bB_2^c\nonumber\\
+&=\alpha_i(F_2^c-B_2^c)+\alpha_i\beta_i^f(F_1^c-F_2^c)+\beta_i^b(B_1^c-B_2^c-\alpha_iB_2^c)+B_2^c\nonumber\\
+&=\alpha_i(F_2^c-B_2^c)+\alpha_i\beta_i^f(F_1^c-F_2^c)+\beta_i^b(1-\alpha_i)(B_1^c-B_2^c)+B_2^c\nonumber
+\end{align}
+\begin{equation}
+\Rightarrow \qquad I_i^c-B_2^c=\begin{bmatrix}
+F_2^c-B_2^c & F_1^c-F_2^c & B_1^c-B_2^c
+\end{bmatrix}
+\begin{bmatrix}
+\alpha_i\\
+\alpha_i\beta_i^f\\
+\beta_i^b(1-\alpha_i)
+
+\end{bmatrix}
+\label{e3-9-2}
+\end{equation}
+$H$
+را ماتریس 
+$3\times3$ 
+در نظر  می‌گیریم که 
+$c$
+امین سطر آن به صورت زیر است:
+\begin{equation*}
+\begin{bmatrix}
+F_2^c-B_2^c & F_1^c-F_2^c & B_1^c-B_2^c
+\end{bmatrix}
+\end{equation*}
+و
+$B_2$,$I_i$ 
+بردار‌ها‌یی 
+$3\times1$
+می‌باشند. با استفاده از نماد‌گذاری بالا رابطه‌ی 
+\eqref{e3-9-2}
+به صورت زیر حاصل می‌شود:
+\begin{equation*}
+H\begin{bmatrix}
+\alpha_i\\
+\alpha_i\beta_i^f\\
+\beta_i^b(1-\alpha_i)
+\end{bmatrix}=I_i-B_2
+\end{equation*}
+اگر عناصر سطر اول 
+$H^{-1}$ 
+رابا 
+\begin{equation*}
+\begin{bmatrix}
+a^1 & a^2 & a^3
+\end{bmatrix}
+\end{equation*}
+و ضرب اسکالر سطر اول 
+$H^{-1}$ 
+با بردار 
+$B_2$
+را  با 
+ $b$ 
+ مشخص کنیم،  آن‌گاه
+ \begin{equation*}
+ \alpha_i=\begin{bmatrix}
+ a^1 & a^2 & a^3
+ \end{bmatrix}
+ \begin{bmatrix}
+  I_{i}^1\\
+  I_{i}^2\\
+  I_{i}^3
+  \end{bmatrix}-\begin{bmatrix}
+   a^1 & a^2 & a^3
+   \end{bmatrix}
+   \begin{bmatrix}
+     B_{2}^1\\
+     B_{2}^2\\
+     B_{2}^3
+     \end{bmatrix}
+\end{equation*}
+است.  یعنی 
+ \begin{equation*}
+ \alpha_i=\sum_c a^cI_i^c+b
+  \end{equation*}
+  \end{proof}
+  \end{theorem}
+با استفاده از مدل خطی
+\eqref{e3-9}
+تابع هزینه زیر برای برش تصاویر رنگی
+\lr{(RGB)}
+تعریف می‌شود:
+\begin{equation}
+J(\alpha,a,b)=\sum_{k\in I}\bigg(\sum _{i\in w_k}(\alpha_i-\sum_c a_k^c I_i^c-b_k)^2+\varepsilon \sum_c a_k^{c^2}\bigg)\label{e3-10}
+\end{equation}
+مشابه نمونه‌ی خاکستری 
+$a^c$,$b$
+می‌توانند از تابع هزینه حذف شوند.  در این صورت تابع هزینه درجه دوم فقط نسبت به 
+$\alpha$
+مجهول بوده و  به صورت زیر حاصل می‌شود:
+\begin{equation}
+J(\alpha)=\alpha^TL\alpha \label{e3-11}
+\end{equation}
+که 
+$L$
+یک ماتریس 
+$N\times N$
+است که 
+$(i,j)$
+  درایه‌ی آن به صورت زیر می‌باشد:
+  \begin{equation}
+  \sum_{k\mid (i,j)\in w_k }\bigg( \delta_{ij}- \frac{1}{\abs{w_k}}(1+(I_i-\mu_k)(\Sigma_k+\frac{\varepsilon}{\abs{w_k}}I_3)^{-1}(I_j-\mu_k))\bigg)\label{e3-12}
+  \end{equation}
+  که در آن 
+  $\Sigma$
+  ماتریس کواریانس 
+   \LTRfootnote{Covariance matrix}
+  $3\times3$
+  و
+  $\mu_k$
+  بردار 
+  $3\times1$
+ نشان‌دهنده‌ی میانگین رنگ‌ پیکسل‌ها‌ی پنجره‌ی 
+  $w_k$
+است و
+$I_3$
+  ماتریس همانی 
+   $3\times3$
+  است.
+  
+  ماتریس 
+  $L$
+  در معادلات 
+  \eqref{e3-4}
+  و
+  \eqref{e3-11}
+  با عنوان ماتریس لاپلاسین
+  \LTRfootnote{Laplacian matrix}
+    معرفی می‌شوند. %توجه دارید که عناصر هر سطر از 
+    %$L$
+ % \lr{sum to zero}.
+  %و بنابراین فضای پوچ 
+  % $L$ 
+  % شامل بردار‌ها‌ی ثابت است.
+  % اگر 
+   %$\varepsilon=0$
+  % در نظر گرفته شود فضای پوچ 
+%  $L$
+ % شامل هر کانال رنگ از 
+ % $I$
+ % است. 
+  ماتریس لاپلاسین  برش تصویر($L$) را نیز می‌توان به صورت زیر 
+  \begin{equation}
+  L=D-W
+  \end{equation}
+  بازنویسی کرد، که
+  $D$
+  یک ماتریس قطری به صورت 
+  $D(i,i)=\sum_jW(i,j)$
+  است و 
+  $W$
+  یک ماتریس متقارن است که درایه‌های غیر قطری آن با استفاده از رابطه
+  \eqref{e3-12}
+  حاصل می‌شود
+  \cite{Levin2006Closed}.
+  
+در واقع  ماتریس($L$)، ماتریس لاپلاسین گراف به کار رفته  در روش  قطعه بندی طیفی است که براساس تابع معرفی شده در معادله \eqref{e3-12} محاسبه می‌شود.
+  
+  شکل 
+  \ref{tab:ML}
+   نمونه‌ای ساده از یک گراف و ماتریس لاپلاسین  آن را نمایش می‌دهد.
+  \begin{table}[ht]
+\caption{ گراف شش راسی و ماتریس لاپلاسین آن}
+\label{tab:ML}
+\centering
+\onehalfspacing
+\begin{tabular}{|r|r|r|r|}
+\hline ماتریس لاپلاسین &ماتریس مجاورت &  ماتریس درجه($D$)& گراف برچسب گذاری شده \\ 
+\hline  \includegraphics[width=0.23\linewidth]{images/closed/l4} & \includegraphics[width=0.23\linewidth]{images/closed/l3} & $ \includegraphics[width=0.23\linewidth]{images/closed/l2}$  &  \includegraphics[width=0.23\linewidth]{images/closed/l1}\\ 
+
+\hline 
+\end{tabular} 
+\end{table}
+  \begin{remark}
+   ماتریس لاپلاسین  برش تصویر($L$)  دارای ویژگی‌های زیر می‌باشد:
+\begin{itemize}
+\item
+   ماتریس $L$ متقارن است. (بنا به قضیه \ref{t3-1} و اثباتش بدیهی است.)
+ \item
+ ماتریس $L$ نیمه معین مثبت است.( به این منظور کافی است نشان دهیم 
+ \begin{equation*}
+ \forall \alpha\qquad  J(\alpha)=\alpha ^TL\alpha\geq 0
+ \end{equation*}
+ در روند اثبات قضیه  \ref{t3-1} نشان دادیم  
+$J(\alpha)=\sum_k \norm{\bar{G}_k\bar{\alpha}_k}^2 
+\geq 0$
+ 
+ لذا ماتریس لاپلاسین نیمه معین مثبت می‌باشد.)
+ \item
+ مجموع هر سطر و هرستون از ماتریس   $L$ برابر صفر است. 
+ ( زیرا درجه هر راس با 
+ $(-1)$
+  به ازای هر راس مجاور جمع زده می‌شود.
+ )
+  \item
+  کوچک‌ترین  مقدار ویژه
+  ($\lambda_0$)
+   ماتریس  لاپلاسین، صفر می‌باشد. یعنی  
+   $\lambda_0=0$
+   است.( زیرا برای هر بردار ثابت مانند 
+   $V_0=(1,1,\ldots,1)$
+   رابطه‌ی 
+      $Lv_0=0$
+      برقرار است.
+   )
+   بنابراین فضای پوچ   $L$  شامل بردار‌های ثابت است.
+\end{itemize}
+\end{remark}
+  
+  \section{راهنمایی‌ها و محدودیت‌ها‌ی کاربر }
+  کاربر برخی نواحی زمینه و پیش‌زمینه را با خطوط رنگی روی تصویر مشخص می‌کند.
+  کاربر از نشانه‌گذاری با نقاط  مشکی برای نشان دادن پیکسل‌ها‌ی پس‌زمینه
+$(\alpha=0)$
+و نشانه‌گذاری  با نقاط سفید برای نشان دادن پیکسل‌ها‌ی پیش‌زمینه 
+$(\alpha=1)$
+استفاده می‌کند.
+برای به دست آوردن ضریب 
+  $\alpha$
+  مطابق با این نشان‌گذاری‌ها سیستم زیر تعریف می‌شود
+\cite{Levin2006Closed}:
+\begin{align}
+\alpha&=\textrm{argmin} \quad\alpha^TL\alpha\nonumber\\
+\textrm{st}\nonumber\\
+& \alpha_i=\alpha_{\Omega_i}\qquad \forall i \in {\Omega_l} \label{e3-13-1}
+\end{align}
+  که 
+ $\Omega_l $
+ مجموعه پیکسل‌ها‌ی نشان‌گذاری شده توسط کاربر و
+  $ \alpha_{\Omega_i}$
+  مقدار مشخص‌شده به وسیله  نشان‌گذاری‌ها می‌باشد. در واقع  به ازای هر 
+   $ i$، 
+  $\alpha_{\Omega_i}=0$
+  یا
+  $\alpha_{\Omega_i}=1$
+  می‌باشد.
+  
+  % $\alpha$
+%از طریق کمینه‌سازی تابع درجه دوم زیر برآورد می‌شود:
+
+
+با ترکیب تابع هدف با محدودیت‌ها‌ی مشخص شده توسط کاربر نظیر نقشه سه‌گانه یا نشان ‌گذاری‌ها
+ $ \Omega_l$، 
+ کل تابع هزینه که باید مینیمم شود به صورت زیر حاصل می‌شود
+\cite{gao2012theimage}:
+ \begin{equation}
+ \arg\min F(\alpha)=\alpha^TL\alpha+\lambda\norm{\alpha_{\Omega_l}-\alpha_{\Omega_l}^*}_2^2\label{e3-141}
+\end{equation}
+
+ 
+ که در آن 
+$\alpha_{\Omega_l}^*$
+برچسب از قبل مشخص برای داده‌های آموزشی است (نواحی سیاه و سفید در تصویر آموزشی) و 
+$\alpha_{\Omega_l}$
+تخمین همین نقاط در $\alpha$ کمینه است.
+ $D_{\Omega_l}$
+را ماتریس  قطری 
+$n\times n$ 
+در نظر گرفته که  $j$ امین عنصر قطری مقدار ثابت 1
+% $\Omega_{l_j}$
+   را اختیار‌می‌کند اگر
+$j \in \Omega_l$
+باشد  و بقیه عناصر قطری صفر می‌باشند. 
+بردار 
+$\alpha^*$
+به طول $n$ در نظر‌ گرفته‌ می‌شود، که  $j$ امین عنصر آن مقدار معلوم 
+$\Omega_l{_j }$
+را اختیار می‌کند،  اگر 
+$j \in \Omega_l$،
+باشد.
+ بنابراین معادله 
+\eqref{e3-141}
+را  می‌توان به صورت زیر فرمول‌بندی نمود:
+ \begin{equation}
+ \arg \min F(\alpha)=\alpha^TL\alpha+\lambda(\alpha-\alpha^*)^TD_{\Omega_l}(\alpha-\alpha^*)\label{e3-14}
+ \end{equation}
+ %که 
+ %$\alpha_{\Omega_l}$
+% نقشه سه‌گانه یا خط‌گذاری‌ها‌ی ایجاد شده توسط کاربر و
+ %$D_{\Omega}$
+% یک ماتریس قطری است که درایه‌ها‌ی متناظر با پیکسل‌ها‌ی بر‌چسب‌کذاری‌شده 
+ %$\Omega_l$، 
+ %برابر یک و بقیه‌ی درایه‌ها‌ی آن صفر می‌باشد و
+ $\lambda$
+ نشان دهنده میزان اهمیت وتاثیر اطلاعات تعیین شده توسط کاربر می‌باشد.
+ معادله
+\eqref{e3-14}
+یک مسئله بهینه‌سازی نامقید است که به آسانی قابل حل است و می‌توان با انتخاب مقدار بزرگ‌تر منظم‌ساز 
+ $\lambda$
+ بر اطلاعات تعیین شده توسط کاربر، تاکید کرد. 
+ 
+ برای کمینه‌سازی تابع 
+ $F(\alpha)$
+به صورت زیر عمل می‌شود:
+
+از تابع 
+ $F(\alpha)$
+ نسبت به پارامتر مجهول 
+ $\alpha$
+ مشتق گرفته و برابر صفر قرار می‌دهیم:
+\begin{align}
+\frac{\partial{F(\alpha)}}{\partial {\alpha}}&=0\nonumber\\
+\frac{\partial{F(\alpha)}}{\partial {\alpha}}&=L\alpha+L^T\alpha+\lambda D_{\Omega_l}(\alpha-\alpha^*)+D_{\Omega_l}^T\lambda(\alpha-\alpha^*)\label{e3-15}
+\end{align}
+%بنا به قضیه 
+%\ref{t3-1}
+%وبرهانش بدیهی است که 
+ همان طور که قبلا بیان شد، ماتریس لاپلاسین 
+$L$
+یک ماتریس متقارن است لذا
+$L^T=L$ 
+می‌باشد و ماتریس 
+$D_{\Omega_l}$
+قطری است لذا
+$D_{\Omega_l}^T=D_{\Omega_l}$
+می‌باشد. بنابراین معادله 
+\ref{e3-15}
+به صورت زیر حاصل می‌شود:
+\begin{align}
+2L\alpha+2\lambda D_{\Omega_l}(\alpha-\alpha^*)&=0\nonumber\\
+2(L+\lambda D_{\Omega_l})\alpha&=2\lambda D_{\Omega_l}\alpha^*\label{e3-16}\\
+\alpha&=\frac{\lambda D_{\Omega_l}\alpha^*}{L+\lambda D_{\Omega_l}}
+\label{e3-17}
+\end{align}
+معادله 
+\ref{e3-17}
+آلفای به دست آمده  براساس روش فرم بسته را ارائه می‌دهد.
+ تصویر
+\ref{fig:closedd}
+نتایج حاصل از پیاده‌سازی این روش را با استفاده از نرم افزار
+\lr{Matlab}
+بر روی تصاویر مختلف،  نشان می‌دهد.
+
+تصویر 
+\ref{fig:closed:asli}
+ یک مثال ترکیبی است که با کامپیوتر شبیه‌سازی شده است و یک  مه غلیظ روی یک پس‌زمینه ساده مرکب از چند نوار رنگی را نشان می‌دهد که در مدل خطی  رنگ صدق می‌کند. نقاط سیاه و سفید محدودیت‌ها‌ی ورودی را نشان می‌دهد. تصویر
+ \ref{fig:closed:k}
+ خروجی حاصل از این روش را نشان می‌دهد.
+ 
+ تصویر 
+  \ref{fig:closed:asli2}
+  یک تصویر واقعی با رنگ‌ها‌ی پیش‌زمینه و پس‌زمینه نسبتا یکسان  می‌باشد. تصویر 
+  \ref{fig:closed:k2}
+  نیز خروجی این روش را نشان می‌دهد. تنها با مشخص کردن دو نقطه‌ سیاه و سفید یک برش با کیفیت بالا به دست آمده است.
+ \begin{figure}[h]
+ \centering 
+ \subfigure[تصویر اصلی]{ \label{fig:closed:asli}
+ \includegraphics[width=0.49\linewidth]{images/closed/11}}
+ %\hspace{2mm}
+ \subfigure[خروجی]{ \label{fig:closed:k}
+ \includegraphics[width=0.49\linewidth]{images/closed/4}}
+ \subfigure[تصویراصلی]{\label{fig:closed:asli2}
+ \includegraphics[width=0.49\linewidth]{images/closed/3}}
+ \subfigure[خروجی  ]{\label{fig:closed:k2}
+ \includegraphics[width=0.49\linewidth]{images/closed/2}}
+ \caption{خروجی حاصل از  پیاده‌سازی روش فرم بسته 
+ }
+ \label{fig:closedd}
+ \end{figure}
+  \begin{theorem}
+  فرض کنید 
+  $I$
+  تصویری با پیش‌زمینه
+$F$
+ و پس‌زمینه 
+ $B$ 
+  مطابق معادله 
+  \eqref{cS}
+  باشد و 
+  $\alpha^*$
+  مقدار درست ضریب 
+  $\alpha$
+  باشد. 
+  اگر 
+    $F$
+و
+$B$
+  در هر پنجره‌ی محلی 
+  $w_k$
+  در مدل خطی رنگ صدق کند و محدودیت‌ها‌ی تعیین شده توسط کاربر 
+  با 
+  $\alpha^*$
+  هماهنگ باشد، آن‌گاه 
+  $\alpha^*$ 
+  یک جواب بهینه سیستم 
+  \eqref{e3-13-1}
+  است که 
+   $L$
+   با
+  $\varepsilon=0$
+  ایجاد شده است.
+  \begin{proof}
+از آن‌جا که
+ $\varepsilon=0$
+است,
+ اگر هر پنجره محلی در مدل خطی  رنگ صدق کند، بنا به رابطه‌ی 
+ \eqref{e3-10}
+$$J(\alpha^*,a,b)=0$$
+ 
+ است و بنابراین
+ $$J(\alpha) =\min_{a,b} J(\alpha^*,a,b)=\alpha^{*^T}L\alpha^*=0$$
+ 
+ می‌باشد.
+ \end{proof}
+ \end{theorem}
+ \section{  برش تصویر با به کار‌گیری لاسو }
+از روش بهینه‌سازی لاسو نیز در مسئله برش هوشمند تصویر استفاده شده است و نتایج خوبی داشته است
+\cite{Johnson2014Sparse,Gao2012Image}.
+%خانم رشیدآبادی: در یک بخش تصاویری از مقاله Johnson2014Sparse و فرمولهای ۵ و ۶ را بیاورید.
+چارچوب کلی کار در این روش‌ها نیز  شامل حل یک مسئله بهینه‌سازی است که مقید به یک نرم یک است. 
+از جمله روش‌های حل چنین مسائلی می‌توان به الگوریتم‌های 
+\lr{LASSO}
+و
+\lr{Nesterov$^,$s}
+اشاره نمود که به ترتیب در 
+\cite{Johnson2014Sparse}
+و
+\cite{Gao2012Image}
+مورد استفاده قرار گرفته‌اند.  که در این پایان‌نامه فقط روش لاسو  را مورد بررسی قرار دادیم.
+
+شکل 
+\ref{fig:LASO}
+مراحل کار این روش را روی تصویر عروسک نمایش می‌دهد.  
+\ref{fig:LASO:1}
+  تصویر ورودی و
+  \ref{fig:LASO:2}
+  نقشه سه گانه متناظر با آن را نمایش می‌دهد. در این روش ابتدا  با استفاده از یک الگوریتم یک مجموعه از ناحیه معلوم  به عنوان نمونه‌ای از پیکسل‌های معلوم پیش‌زمینه و پس‌زمینه اطراف ناحیه مجهول انتخاب می‌شود (شکل 
+  \ref{fig:LASO:3}
+  )، سپس با استفاده از یک تابع احتمال،  زیر‌مجموعه‌ای از مجموعه‌ی ایجاد شده، که بیش‌ترین ارتباط را با پیکسل مجهول موردنظر دارد، انتخاب می‌شود(شکل
+  \ref{fig:LASO:4}
+  ).در مرحله بعد با استفاده از مسئله بهینه‌سازی زیر ضریب بتا مشخص می‌شود
+\cite{Johnson2014Sparse}.
+
+\begin{equation}
+\beta=\arg \min \norm{v_i-D\beta_i}_2^2 \quad  \text{st} \quad \norm{\beta_i}_1\leq1;\quad \beta_i\geq 0
+\end{equation}
+در پایان با استفاده از رابطه‌ی 
+\eqref{LASO}
+ضریب آلفا محاسبه می‌شود(شکل
+\ref{fig:LASO:4}
+).
+\begin{equation}
+\alpha=\sum_{p\in F}\beta^{(p)} 
+\label{LASO}
+\end{equation}
+\begin{figure}
+\centering 
+\subfigure[تصویر اصلی]{ \label{fig:LASO:1}
+\includegraphics[width=0.23\linewidth]{images/LASO/1}}
+%\hspace{2mm}
+\subfigure[نقشه سه گانه]{ \label{fig:LASO:2}
+\includegraphics[width=0.23\linewidth]{images/LASO/2}}
+\subfigure[مجموعه‌ی انتخاب شده از نواحی معلوم در نقشه سه‌گانه]{\label{fig:LASO:3}
+\includegraphics[width=0.23\linewidth]{images/LASO/3}}
+\subfigure[ زیر‌مجموعه انتخابی براساس تابع احتمال مطرح‌شده در\cite{Johnson2014Sparse} ]{\label{fig:LASO:4}
+\includegraphics[width=0.23\linewidth]{images/LASO/4}}
+\subfigure[ ]{\label{fig:LASO:5}
+\includegraphics[width=0.23\linewidth]{images/LASO/5}}
+\caption{خروجی حاصل از برش هوشمند تصویر با به کار‌گیری لاسو بر روی تصویر عروسک }
+\label{fig:LASO}
+\end{figure}
+شکل 
+\ref{fig:LASO:22}
+خرجی حاصل از روش لاسو و روش فرم بسته را نمایش می‌دهد. برای مقایسه بهتر قسمت‌هایی از تصویر اصلی را  با کادر نمایش داده‌ایم، همان‌طور که ملاحظه می‌شود این نقاط در خروجی حاصل از روش لاسو بهتر نمایان شده است.
+\begin{figure}
+\centering 
+\subfigure[تصویر اصلی]{ \label{fig:LASO:11}
+\includegraphics[width=0.3\linewidth]{images/LASO/11}}
+\subfigure[خروجی فرم بسته]{ \label{fig:LASO:12}
+\includegraphics[width=0.23\linewidth]{images/LASO/12}}
+\subfigure[خروجی روش لاسو ]{\label{fig:LASO:13}
+\includegraphics[width=0.23\linewidth]{images/LASO/13}}
+\caption{مقایسه خروجی حاصل از برش هوشمند تصویر با به کار‌گیری لاسو و روش فرم بسته }
+\label{fig:LASO:22}
+\end{figure}
+
+در 
+\cite{Lee2010L1matting}
+نیز از لاسو در برش هوشمند تصویر استفاده شده است. همان‌طور که در 
+بخش \ref{s3-1}
+%\eqref{e3-3}
+ذکر شد در روش فرم بسته تابع هدف اصلی به صورت زیر است:
+\begin{equation}
+   J(\alpha,a,b)=\sum_{i \in w_j}(\alpha_i-a_jI_i-b_j)^2
+   \end{equation}
+   در 
+   \cite{Lee2010L1matting}
+   تابع هدف به صورت زیر تعریف می‌شود:
+   \begin{equation}
+   J(\alpha,a,b)=\sum_{i \in w_j}\abs{\alpha_i-a_jI_i-b_j}
+   \end{equation}
+   همان‌طور که ملاحظه می‌شود در این فرمول بندی از لاسو استفاده شده است که مبانی آن را  در فصل
+   \ref{ch:1}
+   ذکرکردیم.
+
+%همچنین به جای حل مستقیم دستگاه 
+%\ref{e3-16}
+%وبه‌دست آوردن 
+%$\alpha$
+%می‌توان با استفاده از روش 
+%\lr{LASSO}
+%برآوردی از 
+%$\alpha$
+%را توسط حل مسئله بهینه سازی زیر به دست آورد:
+%\begin{equation}
+%\arg \min _{\alpha}
+%h(\alpha)=\frac{1}{2}\norm{\lambda D_{\Omega_l}\alpha^*-(L+\lambda D_{\Omega_l})\alpha}_2^2+\lambda\norm{\alpha}_1  \quad   \lambda\geqslant0
+%\label{e3-18}
+%\end{equation}
+%که برای حل معادله 
+%\ref{e3-18}
+%می‌توان 
+%\lr{shooting Algorithm}
+%را به کار برد.
+
+%که با تغییر نماد گذاری به صورت زیر رابطه‌ی 
+%\ref{6-18}
+%نشان‌دهنده جواب معادله 
+%\ref{e3-18}
+%می‌باشد.
+%\begin{equation*}
+% \left\{
+ %\begin{array}{rl}
+ %\beta&=\alpha\\
+ %y&=\lambda D_{\Omega_l}\alpha^*\\
+ %X&=L+\lambda D_{\Omega_l}
+ %\end{array} \right.
+ %\label{6-18}
+% \end{equation*} 
+ 
+ %سسسسسسسسسسسسسسسسسسسسسووووووووووووووووووووووال:
+ 
+ %یادآوری می‌شود مسئله برش هوشمند به فرم بسته به صورت زیر مدل‌سازی می‌‌شود:
+ 
+% \begin{equation}
+%J(\alpha,a,b)=\sum_{k\in I}\norm{G_k
+%\begin{bmatrix}
+% a_k \\
+% b_k
+ %\end{bmatrix}-\bar{\alpha}_k
+%}^2
+%\label{e3-6}
+%\end{equation}
+%اگر
+%$\begin{bmatrix}
+ %a_k \\
+ %b_k
+ %\end{bmatrix}=\beta_k$
+ %قراردهیم معادله بالا به  صورت زیرحاصل می‌شود:
+% \begin{equation}
+%J(\alpha,a,b)=\sum_{k\in I}\norm{G_k
+%\beta_k-\bar{\alpha}_k
+%}^2
+%%\label{e3-6}
+%\end{equation}
+%برای به دست اوردن جواب این مسئله  با استفاده   از  لاسو مسئله را به صورت زیر باز نویسی می‌کنیم:
+%\begin{equation}
+%J(\alpha,a,b)=\sum_{k\in I}\norm{G_k
+%\beta_k-\bar{\alpha}_k
+%}^2+\lambda \sum_{a_k,b_k}\abs{\beta_k}
+%%\label{e3-6}
+%\end{equation}
+%مسئله بالا باید نسبت به 
+%$\bar{\alpha}_k$,$aـk$,$b_k$
+%مینیم سازی شود.
+%یه سوال پیش میاد:
+%1:$\bar{\alpha}_k$
+%مجهول است ولی برای استفاده از لاسو وشوتینگ الگوریتم باید معلوم باشد.
+
+%راه دوم:
+
+%با استفاده رابطه‌ی
+%\ref{e3-14} 
+%داریم 
+%$$(L+D)\alpha=D\alpha^*$$
+%بنا به مقاله ای که در ایمیل میفرستمص صفحه 8)
+%حال اگر معادله بالا را با لاسو ترکیب کنیم باید معادله زیر را حل کنیم
+%\begin{equation}
+%(L+D)\alpha=D\alpha^*+\norm{\alpha}_1
+%\end{equation}
+%که مجهولات ومعلوماتش مثل لاسو هست. فقط یه مشکلش اینه که هم از ریج رگرسیون استفاده شده هم از لاسو؟؟؟
