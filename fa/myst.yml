@@ -78,6 +78,7 @@ project:
       # - file: Hidden-Markov-Models.ipynb
       # - file: Learning-to-Rank.md
       # - file: Learning-Theory-and-VC.md
+        - file: Semi_Supervised_learning.ipynb
       # - file: Advanced-Topics.md
     - title: برنامهٔ درس (پاییز ۱۴۰۵) و پروژه
       children: []
