@@ -223,6 +223,7 @@ project:
         - file: "notebooks/Appendix-Sequence-Data.md"
         - file: "notebooks/Linear-Models-Advanced-Topics.ipynb"
           title: "Linear Models — Reference Appendix"
+        - file: "notebooks/Appendix-Moore-Penrose-Pseudoinverse.md"  
 
 site:
   template: book-theme
