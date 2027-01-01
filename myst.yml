@@ -80,7 +80,7 @@ project:
           title: "Dual Representation and the Representer Theorem"
           level: 1
         - file: "notebooks/Kernel-Regression.ipynb"
-          title: "Kernel Regression and Kernel K-means Clustering"
+          title: "Kernel Regression"
           level: 1
         - file: "notebooks/Kernel-PCA.ipynb"
           title: "Kernel PCA: Nonlinear Dimensionality Reduction"
